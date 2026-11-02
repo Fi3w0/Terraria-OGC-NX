@@ -49,6 +49,25 @@ mixed relocated/hardcoded SDL configuration paths; a focused regression now
 guards against double-prefixing the SDK path. Neither problem was hidden or
 worked around by changing host `/opt` paths.
 
+## User-supplied asset archive inspection
+
+A user-supplied `TRRIA-XBLA.rar` was inspected locally on 2 November. `7z t`
+passes. It contains a LIVE/STFS package whose header identifies Terraria and
+title ID `5841128F`. Read-only listing found 291 files, including 234 under
+Content. Sampled sprite/tile/font XNB headers have lengths matching their
+listed sizes. The layout appears to be the initial release; console 1.01
+compatibility has not been established.
+
+This is useful source material, not ready-to-load TerrariaOGC content.
+`Content/UI/XBController.xnb`, the converted achievement directory and external
+music directory are absent from the listing; the converter's supplemental
+prerequisites and version-specific transformations still need verification.
+Do not ask for another download before that investigation. The original
+archive was not modified and no contained executable was run. Full STFS
+signature/hash-tree integrity and game loading were not tested. Private
+inspection data is in ignored `.cache/asset-inspection/`; no game files were
+added to Git.
+
 ## Remaining work and constraints
 
 1. Build a generated-texture C#/FNA sample with pinned mono-nx and native
@@ -59,9 +78,10 @@ worked around by changing host `/opt` paths.
 3. Establish full AOT and reflection/content-reader preservation early. Compare
    terrabuilder-nx recipes, version/ABI constraints, runtime fixes and reuse
    terms; do not depend on its private engineering cache or copy it blindly.
-4. Later obtain a complete, converted console-1.01 asset set from an owned
-   Xbox 360 copy for gameplay testing. PS3 conversion is not verified. No
-   game assets have been obtained for this project.
+4. Verify version and conversion requirements for the supplied Xbox 360
+   archive before requesting additional inputs. A complete, converted
+   console-1.01 Content folder is not yet available. PS3 conversion is not
+   verified.
 5. Have the user test device milestones with exact Horizon/Atmosphère versions,
    NRO hash and logs. The approximate earlier version string is insufficient.
 6. Preserve trial-default and asset-free game packaging per upstream license.
