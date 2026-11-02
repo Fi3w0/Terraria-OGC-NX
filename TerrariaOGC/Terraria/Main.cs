@@ -1110,6 +1110,9 @@ namespace Terraria
 				SplashDelay = SplashDelayBase;
 			}
 			SplashTextures[1] = Content.Load<Texture2D>("Images/logo_1");
+#if SWITCH
+			SwitchPort.PortBranding.Load(GraphicsDevice);
+#endif
 			ContentThread = new Thread(LoadingThread);
 			ContentThread.IsBackground = true;
 			ContentThread.Start();
@@ -1215,11 +1218,18 @@ namespace Terraria
 			_sheetTiles.LoadContent(Content);
 			_sheetSprites.LoadContent(Content);
 			WorldView.LoadContent(Content);
+#if SWITCH
+			// GLES cannot upload packed 565 data into FNA3D's RGB8 storage. Use
+			// RGBA for the solid-rectangle texel (health bars, borders and panels).
+			WhiteTexture = new Texture2D(GraphicsDevice, 1, 1, mipMap: false, SurfaceFormat.Color);
+			WhiteTexture.SetData(new Color[] { Color.White });
+#else
 			WhiteTexture = new Texture2D(GraphicsDevice, 1, 1, mipMap: false, SurfaceFormat.Bgr565);
 			WhiteTexture.SetData(new ushort[1]
 			{
 				65535
 			});
+#endif
 			UI.LoadContent(Content);
 			CRC32.Initialize();
 		}
@@ -1575,7 +1585,7 @@ namespace Terraria
 					// FNA3D's OpenGL driver runs the loader thread's GPU calls on this
 					// thread when a frame is presented. Blocking in Join() before loading
 					// finishes therefore deadlocks; keep presenting until the thread exits.
-					if (ContentThread.IsAlive)
+					if (ContentThread.IsAlive || SwitchPort.PortBranding.SplashPending)
 					{
 						return;
 					}
@@ -2169,7 +2179,8 @@ namespace Terraria
 #if SWITCH
 			if (ShowSplash == 1)
 			{
-				GraphicsDevice.Clear(default); // Content is still loading; see Update.
+				GraphicsDevice.Clear(default); // Keep presenting while loading and the port splash finish.
+				SwitchPort.PortBranding.DrawSplash();
 				return;
 			}
 #endif
@@ -2258,6 +2269,9 @@ namespace Terraria
 			}
 #endif
 
+#if SWITCH
+			SwitchPort.PortBranding.DrawCredit();
+#endif
 			SpriteBatch.End();
 #if SWITCH
 			SwitchPort.GuideDialogs.Draw();

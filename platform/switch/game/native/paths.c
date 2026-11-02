@@ -8,11 +8,14 @@
 
 extern int terraria_show_keyboard(const char *, const char *, const char *, int,
                                   char *, unsigned int, unsigned int *);
+int32_t terraria_get_sd_free_space(int64_t *available);
 
 void *getsym_TerrariaSwitch(const char *name)
 {
     if (name && strcmp(name, "terraria_show_keyboard") == 0)
         return (void *)terraria_show_keyboard;
+    if (name && strcmp(name, "terraria_get_sd_free_space") == 0)
+        return (void *)terraria_get_sd_free_space;
     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Unresolved TerrariaSwitch import: %s", name ? name : "(null)");
     return NULL;
 }
@@ -39,27 +42,17 @@ char *__wrap_SDL_GetPrefPath(const char *org, const char *app)
     return SDL_strdup("/switch/terraria-port/game/saves/console-1.00-patched/");
 }
 
-/* Layout of .NET's Interop.Sys.MountPointInformation (pal_mount.h). */
-typedef struct {
-    uint64_t AvailableFreeSpace;
-    uint64_t TotalFreeSpace;
-    uint64_t TotalSize;
-} MountPointInformation;
-
-/* mono-nx links the WASI pal_mount, whose GetSpaceInfoForMountPoint always
- * fails, so DriveInfo cannot report free space and the game refuses to save.
- * libnx implements statvfs for fsdev devices (sdmc via the cwd device). */
-int32_t __wrap_SystemNative_GetSpaceInfoForMountPoint(const char *name, MountPointInformation *mpi)
+/* The pinned managed DriveInfo getter returns a literal zero; it never calls
+ * System.Native. Query the writable SD device explicitly through libnx. */
+int32_t terraria_get_sd_free_space(int64_t *available)
 {
     struct statvfs stats;
-    if (!name || !mpi) {
-        errno = EINVAL;
-        return -1;
-    }
-    if (statvfs(name, &stats) != 0)
-        return -1;
-    mpi->AvailableFreeSpace = (uint64_t)stats.f_bavail * stats.f_frsize;
-    mpi->TotalFreeSpace = (uint64_t)stats.f_bfree * stats.f_frsize;
-    mpi->TotalSize = (uint64_t)stats.f_blocks * stats.f_frsize;
+    if (!available)
+        return EINVAL;
+    if (statvfs("sdmc:/", &stats) != 0)
+        return errno ? errno : EIO;
+    if (stats.f_frsize == 0 || stats.f_bavail > INT64_MAX / stats.f_frsize)
+        return EOVERFLOW;
+    *available = (int64_t)((uint64_t)stats.f_bavail * stats.f_frsize);
     return 0;
 }

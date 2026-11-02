@@ -27,7 +27,20 @@ def exported_functions(text):
     return sorted(set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*) [TW] ", text, re.MULTILINE)))
 
 
-def main(game=False, icon=None):
+def main(game=False, icon=None, splash_logo=None):
+    splash_receipt = None
+    if splash_logo is not None:
+        if not game:
+            raise ValueError("--splash-logo requires --game")
+        splash_logo = splash_logo.resolve()
+        data = splash_logo.read_bytes()
+        if len(data) < 33 or len(data) > 4 * 1024 * 1024 or data[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
+            raise ValueError("Splash logo must be a PNG of at most 4 MiB")
+        width, height = struct.unpack_from(">II", data, 16)
+        if not 1 <= width <= 960 or not 1 <= height <= 540:
+            raise ValueError("Splash logo must fit the 960x540 game layout without scaling")
+        splash_receipt = {"sha256": hashlib.sha256(data).hexdigest(), "width": width,
+                          "height": height, "distribution": "personal build: user-supplied splash artwork"}
     output = ROOT / ("build/switch-game" if game else "build/managed-probe")
     project = ROOT / "platform/switch" / ("game" if game else "managed-probe")
     native_host = ROOT / "platform/switch/managed-probe/native"
@@ -171,8 +184,7 @@ def main(game=False, icon=None):
     sdl_flags = [relocate_flag(f, devkit) for f in shlex.split(subprocess.check_output([devkit / "portlibs/switch/bin/sdl2-config", "--libs"], text=True))]
     elf = output / (artifact + ".elf")
     run([devkit / "devkitA64/bin/aarch64-none-elf-g++", *arch, f"-specs={devkit}/libnx/switch.specs",
-         *(["-Wl,--wrap=SDL_GetBasePath", "-Wl,--wrap=SDL_GetPrefPath",
-           "-Wl,--wrap=SystemNative_GetSpaceInfoForMountPoint"] if game else []),
+         *(["-Wl,--wrap=SDL_GetBasePath", "-Wl,--wrap=SDL_GetPrefPath"] if game else []),
          *native_objects, *objects, "-Wl,--wrap=dlshim_loadLibrary", "-Wl,--wrap=dlshim_getSymbol",
          "-Wl,--gc-sections", f"-Wl,-Map,{output}/{artifact}.map", "-Wl,--start-group",
          *static_libs, *sdl_flags, "-lm", "-lstdc++", "-Wl,--end-group", "-o", elf], "link")
@@ -184,6 +196,8 @@ def main(game=False, icon=None):
         shutil.copy2(dll, romfs / dll.name)
     shutil.copy2(sdk / "icu/libnx/share/icu/77.1/icudt77l.dat", romfs / "icudt77l.dat")
     shutil.copy2(project / config, romfs / config)
+    if splash_logo is not None:
+        (romfs / "port-logo.png").write_bytes(data)
     nacp = output / (artifact + ".nacp")
     nro = output / (artifact + ".nro")
     run([devkit / "tools/bin/nacptool", "--create", "TerrariaOGC" if game else "Terraria FNA probe", "Re-Logic / 505 / Engine Software / PPrism" if game else "TerrariaOGC contributors", "0.1.0", nacp], "nacp")
@@ -212,7 +226,8 @@ def main(game=False, icon=None):
         raise RuntimeError("Output has no NRO0 header")
     receipt = {"artifact": nro.name, "sha256": hashlib.sha256(nro.read_bytes()).hexdigest(),
                "bytes": nro.stat().st_size, "aot_modules": len(objects), "hardware_tested": False,
-               "terraria_game": game, "assets_bundled": icon is not None, "icon": icon_receipt, "gameplay_tested": False, "host_managed_checks": True,
+               "terraria_game": game, "assets_bundled": icon is not None or splash_logo is not None,
+               "icon": icon_receipt, "splash_logo": splash_receipt, "gameplay_tested": False, "host_managed_checks": True,
                "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)),
                "managed_sdk": lock, "native_sdk": native_pin,
@@ -238,8 +253,9 @@ if __name__ == "__main__":
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--game", action="store_true", help="Build console-1.00 (patched) game instead of the diagnostic")
         parser.add_argument("--icon", type=Path, help="Local square PNG/JPEG icon; marks the NRO as a personal build")
+        parser.add_argument("--splash-logo", type=Path, help="Local PNG shown after Engine Software; personal build only")
         args = parser.parse_args()
-        main(args.game, args.icon)
+        main(args.game, args.icon, args.splash_logo)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"build-managed-probe: {error}", file=sys.stderr)
         sys.exit(1)

@@ -1906,6 +1906,9 @@ namespace Terraria
 			quickAccessLeft = -1;
 			quickAccessRight = -1;
 			isStopping = true;
+#if SWITCH
+			Console.WriteLine($"[DEBUG-save] ExitGame: save={Main.SaveOnExit}, tutorial={Main.IsTutorial()}, storage={HasPlayerStorage()}");
+#endif
 			worldFadeTarget = 1f;
 			if (Main.SaveOnExit)
 			{
@@ -12834,7 +12837,14 @@ LAB_8212b7a8:
 		{
 			using (StorageContainer storageContainer = OpenPlayerStorage(container))
 			{
+#if SWITCH
+				long num = SwitchPort.StorageSpace.AvailableBytes();
+#else
 				long num = storageContainer.StorageDevice.FreeSpace;
+#endif
+#if SWITCH
+				Console.WriteLine($"[DEBUG-save] {container}: free={num}, required={writeSize}");
+#endif
 				if (num >= writeSize)
 				{
 					return true;

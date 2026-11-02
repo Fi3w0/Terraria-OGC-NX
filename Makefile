@@ -1,4 +1,4 @@
-.PHONY: bootstrap-switch bootstrap-managed switch-probe managed-probe game-deps check check-managed switch-game check-game
+.PHONY: bootstrap-switch bootstrap-managed switch-probe managed-probe game-deps check check-managed switch-game check-game check-health-bars check-storage-space
 
 DOTNET := .tools/dotnet/dotnet
 
@@ -38,3 +38,11 @@ check-game:
 	DOTNET_CLI_TELEMETRY_OPTOUT=1 $(DOTNET) build platform/switch/game/Terraria.Switch.csproj -c Release --nologo --no-restore
 	$(DOTNET) platform/switch/game/bin/Release/net9.0/TerrariaOGC.Switch.dll --verify-managed
 	python3 tests/check_aot_layout.py
+
+# Optional host GPU check; needs CMake, SDL2 development files and a display.
+check-health-bars:
+	python3 tests/check_health_bars.py
+
+# Optional host check of the real native/managed SD-space bridge.
+check-storage-space:
+	python3 tests/check_storage_space.py

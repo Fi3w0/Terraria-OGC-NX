@@ -2,6 +2,93 @@
 
 Updated: 2 November 2026. Branch: `switch/bootstrap`.
 
+## Current state: port branding, health bars and save investigation
+
+The current target is **console 1.00 patched**, not the historical 1.01
+integration build described below. The user can enter and play their own world
+through Play Game, but reports that both character and world are missing after
+in-game Save & Quit. This is not a successful save/load milestone.
+
+An authorized read-only UMS capture of the `60d65b2` build (NRO
+`25be07c6619c2db9c1704107404d5cb7b8d915740ce782275d7ba06e890af76c`)
+is in ignored `.cache/device-logs/run6-sv9gmoli/`. `TrialActive=False` was
+already set by the user. All four container folders and their `Player1`
+directories exist, but contain **no save files**. The latest log ends with a
+clean managed return. It confirms the remaining Lidgren worker failure is
+`System.Net.NetworkInformation` in `NetUtility.GetNetworkInterface`, before
+peer construction; the existing completion guard prevents a fatal exception.
+Multiplayer remains unsupported. The missing saves are not explained by a
+crash during exit. The next capture, ignored `.cache/device-logs/run7-iret3x3z/`,
+contains `[DEBUG-save]` results: save=True, tutorial=False, storage=True, and
+free=0 for character (752 bytes), settings (333 bytes) and world (~3.9 MB)
+writes. None were written.
+
+Root cause: the **managed** mono-nx DriveInfo getter returns a literal zero,
+confirmed by its actual AOT disassembly and by loading the pinned DLL into
+an isolated host AssemblyLoadContext. It does not call the System.Native
+function wrapped by `60d65b2`. This matches the
+[upstream fallback DriveInfo implementation](https://github.com/dotnet/runtime/blob/v9.0.0/src/libraries/System.IO.FileSystem.DriveInfo/src/System/IO/DriveInfo.Default.cs).
+Switch `UI.TestStorageSpace` now calls a native `statvfs("sdmc:/")` bridge
+instead; Windows retains FNA's existing query. The ineffective native wrapper
+and its linker flag are removed. `make check-storage-space` loads that pinned
+DLL and exercises the real bridge with controlled available/full/error
+filesystem results: 12 GiB, zero, and IOException respectively. Logs:
+`.cache/save-space-red.log` and `.cache/storage-space-check.log`.
+Save/load hardware verification is still pending. Remove the temporary
+`[DEBUG-save]` lines once the device test confirms the result.
+
+The user supplied 836×408 (4×) and 627×306 (3×) PNG variants of their port
+logo. The 4× variant is used at native size, centered on black, in a separate
+splash **after** Engine Software. The original splashes are unchanged.
+`--splash-logo PATH` packages the optional artwork as `romfs:/port-logo.png`;
+default builds have no artwork. The title screen separately displays
+`Switch port - Made by fi3w0`. Neither supplied PNG is in Git.
+
+The reported gray/empty NPC health bars reproduced on the host using the
+actual `NPC.DrawInfo`, the game's rectangle helpers and the actual white-texel
+initialization. Desktop GL passed, while GLES 3.2 failed with all fill samples
+equal to the darkened background. The pinned OpenGL backend allocates Bgr565
+as RGB8 and uploads packed 565 data, an incompatible GLES combination. The
+Switch-only initialization now uses a single RGBA white texel; the same GLES
+check then passes full/half/low-health colors and the empty segment. Windows
+keeps its original initialization. Run `python3 tests/check_health_bars.py`
+(`make check-health-bars`); requirements and evidence limits are in the
+development guide. Red/green logs are ignored
+`.cache/health-bar-check-{red,green}.log`, with a rendered PNG under
+`build/health-bar-check/`. This is host GPU evidence, not a Lite result.
+
+Verification: `make check` (22 tests), `make check-game` and the GLES regression
+pass. The full-AOT NRO with the local icon and 4× splash built successfully:
+
+```sh
+python3 scripts/build_managed_probe.py --game --icon .cache/icon/terraria-title.png --splash-logo /path/to/logo-4x.png
+```
+
+`build/switch-game/terraria-ogc.nro`: 205,177,588 bytes, SHA-256
+`b35621350871b14df0e807bf5e949b7940f20b185cc63671f0c412ab61eb42e9`.
+Its receipt records splash SHA-256
+`04a70dbad2fc136624a819095df824c6b89a3b59363d4a24c5ff22f1c66205e9`;
+the exact PNG occurs once inside the packaged NRO. The NRO contains personal
+artwork and is not an asset-free distribution. With explicit user approval,
+only the NRO and receipt were replaced on SD, both hash-verified after
+remounting, all SD partitions unmounted and USB storage safely ejected.
+Content, settings and save folders were unchanged. The user then explicitly
+confirmed the new logo and `Made by fi3w0` text load correctly, and the HP bar
+is fixed on the Lite. That confirms these visual paths on this artifact;
+the insufficient-space error persisted and led to the diagnosis above.
+
+The direct-SD-query build passes `make check`, `make check-game` and
+`make check-storage-space`, and completes all full-AOT/native/package steps.
+Its NRO is 205,181,684 bytes, SHA-256
+`cded1f56d20d2e313551022f013f90c53e40762a7a6579f3e6bcb134fb942e0e`.
+All receipt source hashes match the working source. The ELF contains the
+managed-to-native trampoline and the real `terraria_get_sd_free_space` symbol,
+with no obsolete System.Native space wrapper. Save verification is pending.
+
+Next: deploy the direct-SD-query build with authorization and complete save/load
+verification. Unsupported `Thread.Abort` cancellation paths and audio lag
+remain open. Historical integration notes below retain their original scope.
+
 ## Completed milestones
 
 Upstream TerrariaOGC history and dependency pins are preserved. The source audit

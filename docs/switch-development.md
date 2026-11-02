@@ -1,7 +1,8 @@
 # Switch development
 
 This branch targets the actual Ocram-era console edition through TerrariaOGC.
-The initial game target is console 1.01. Two asset-free diagnostics now build:
+The current game target is console 1.00 patched (`VERSION_INITIAL;IS_PATCHED`),
+matching the supplied assets. Two asset-free diagnostics now build:
 a native SDL2 probe and a full-AOT C#/FNA probe. Neither contains Terraria game
 logic or commercial content. Compilation and selected host checks pass;
 the user has reported a successful FNA smoke test on the Lite through HomeNX.
@@ -137,7 +138,7 @@ RomFS/SD/configuration errors have a console error page. The pinned runtime's
 process-exit workaround is retained in `probe.ini`. No application has been
 installed or run on a console by this build.
 
-## Build the console-1.01 game
+## Build the console-1.00 patched game
 
 With both SDKs and pinned dependencies already bootstrapped:
 
@@ -147,16 +148,17 @@ make switch-game
 ```
 
 This uses `platform/switch/game/Terraria.Switch.csproj`, separate from Windows,
-with `VERSION_101;SWITCH`. The build restores the checksum-locked upstream
+with `VERSION_INITIAL;IS_PATCHED;SWITCH`. The build restores the checksum-locked upstream
 Newtonsoft.Json version, compiles the actual gameplay and existing support
 sources, preserves the game/FNA assemblies through trimming, full-AOT compiles,
 validates/places Mono's relative method tables near their code, and packages
 an asset-free ARM64 NRO. Build logs retain compiler/analyzer/ILLink warnings.
 
 Outputs are `build/switch-game/terraria-ogc.nro`, `receipt.json`, native objects,
-RomFS metadata and logs. This is an integration build: **title-screen and game
-execution have not passed hardware testing**. A generated NRO is not evidence
-of asset compatibility, generic AOT completeness or save/world correctness.
+RomFS metadata and logs. The user has reached the title screen and played a
+world on the Lite, but **save/load is failing**; see STATUS for dated artifacts
+and evidence. A generated NRO is not evidence of generic AOT completeness or
+save/world correctness.
 The host `--verify-managed` check avoids graphics and game initialization; it
 checks the selected console version, trial default and Guide async contract.
 The cross-toolchain test reproduces the method-table range failure before
@@ -174,11 +176,38 @@ The 64×64 PNG is scaled to a 256×256 JPEG with nearest-neighbour filtering. Th
 receipt then sets `assets_bundled: true` and records the icon hashes, because
 that NRO contains commercial artwork. Do not distribute it.
 
+An optional `--splash-logo PATH` adds a local PNG after Engine Software's splash.
+The PNG must fit 960×540; it is centered at its original pixel size with
+nearest-neighbor sampling, a 120-frame hold and 16-frame fades. Its bytes go to
+`romfs:/port-logo.png`; the receipt records dimensions and SHA-256 and marks
+the build as containing artwork. This option requires `--game`. No supplied
+artwork is added to Git. Without the option the original splash sequence is
+used. The Switch title screen separately displays `Switch port - Made by fi3w0`.
+
+The solid-rectangle texture uses RGBA on Switch: GLES rejects the pinned
+FNA3D driver's RGB8 upload from packed Bgr565 data, which made health fills
+black. `make check-health-bars` is an optional host GPU regression using the
+real `NPC.DrawInfo`, its rectangle helpers and its white-texture initialization.
+It needs host CMake, SDL2 development files and a working graphics display;
+it builds the pinned FNA3D into `build/host-fna3d` and forces GLES 3. Output
+and the rendered full/half/low-health bars remain in `build/health-bar-check`.
+It uses no game assets and does not establish Switch hardware correctness.
+
+The pinned mono-nx managed `DriveInfo.AvailableFreeSpace` returns a constant
+zero. Switch save-space checks therefore call `terraria_get_sd_free_space`
+through the port's native import resolver, using libnx `statvfs("sdmc:/")`.
+Native errors remain errors and a full card still returns zero. The earlier
+System.Native space-info wrapper is removed because that managed getter never
+called it. `make check-storage-space` loads the pinned managed assembly to
+reproduce the zero, then tests the real managed/native bridge with controlled
+available/full/error `statvfs` results. It needs a host C compiler and SDL2
+development files; it touches no console or user saves.
+
 For a future authorized transfer, the NRO belongs under `switch/terraria-port/`.
 Prepared Content belongs under `sdmc:/switch/terraria-port/game/Content/`.
 The native host establishes that game working directory before Mono starts;
 SDL2 base/preference path wrappers keep assets/settings there and FNA saves
-under `game/saves/console-1.01/`. Mono metadata stays read-only in RomFS.
+under `game/saves/console-1.00-patched/`. Mono metadata stays read-only in RomFS.
 Logs use `sdmc:/switch/terraria-port/game.log`. Do not copy the raw Content set
 and assume conversion is complete. No game NRO or assets were transferred in
 this milestone. Always flush, unmount all Switch partitions and eject after
