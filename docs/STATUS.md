@@ -84,9 +84,14 @@ Its NRO is 205,181,684 bytes, SHA-256
 All receipt source hashes match the working source. The ELF contains the
 managed-to-native trampoline and the real `terraria_get_sd_free_space` symbol,
 with no obsolete System.Native space wrapper. Save verification is pending.
+That artifact and its receipt were copied under the user's approved transfer,
+both verified after remounting, and the SD was unmounted and safely ejected.
+The user has been asked to verify character/world listing and reload after
+Save & Quit. Commit `5587068` matches all deployed receipt source hashes.
 
-Next: deploy the direct-SD-query build with authorization and complete save/load
-verification. Unsupported `Thread.Abort` cancellation paths and audio lag
+Next: complete save/load hardware verification, capture the resulting save
+files/log if needed, and remove the targeted save diagnostics once confirmed.
+Unsupported `Thread.Abort` cancellation paths and audio lag
 remain open. Historical integration notes below retain their original scope.
 
 ## Completed milestones
