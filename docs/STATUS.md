@@ -165,6 +165,34 @@ SDL2 Switch controller mappings. Only the first launch logged a clean
 when the application is closed externally. Game-log truncation therefore
 cannot by itself locate a failure.
 
+## First game launch (2 November 2026, user report + log)
+
+The `27d534b` game NRO showed the splash logos and then stayed on a black
+screen; the user reported 0% GPU in Status Monitor. The collected log
+(ignored `.cache/device-logs/game-2026-11-02-run1.log`) confirms application
+mode (~1.5 GB libnx + ~1.5 GB Mono heap), Mesa GLES 3.2 and the SD working
+directory. Findings:
+
+1. All 19 `ExtMusic` WAVs failed to open with a doubled path. Upstream
+   formats a `FileInfo` from `GetFiles()`, which is the name on .NET Framework
+   but the full path on .NET Core. Fixed for `SWITCH` with `.Name`. No host seam
+   reaches this without native FAudio, so the device log is its check.
+2. The log ends at exactly 35,840 bytes, mid-trace. mono-nx's
+   `file_io_redirect` writes through a fully buffered `FILE` flushed only on
+   clean exit. The game's native host now writes stdout/stderr unbuffered to
+   the same `game.log`, and `file_io_redirect` is removed from `game.ini`.
+3. Unconfirmed hypothesis for the hang: after the splash, `Update` blocks in
+   `ContentThread.Join()`. Pinned FNA3D OpenGL queues a loader thread's GPU
+   calls (`ForceToMainThread`) until the main thread presents, so a load that
+   outlives the ~10 s splash deadlocks. For `SWITCH`, `Update` now returns
+   while the loader is alive and `Draw` presents black frames. A tagged
+   `[DEBUG-7c1d]` line logs load duration; remove it once confirmed.
+
+The old FNA probe NRO, receipt and log were removed from the SD at the user's
+request (log copied first). Game builds can now take a local `--icon`
+(the user's package title thumbnail); such NROs are marked
+`assets_bundled: true` and are not distributable.
+
 ## User-supplied asset inspection
 
 Original file: `/home/fiw/Downloads/TRRIA-XBLA.rar`, untouched, SHA-256

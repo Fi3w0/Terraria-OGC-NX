@@ -27,7 +27,12 @@ namespace Terraria
 			for (int SongIdx = 0; SongIdx < MatchedSongs.Length; ++SongIdx)
 			{
 				MusicEntry Entry = new MusicEntry();
+#if SWITCH
+				// .NET Core formats a FileInfo from GetFiles() as its full path, not its name.
+				if (Entry.Initialize($"Content/ExtMusic/{MatchedSongs[SongIdx].Name}"))
+#else
 				if (Entry.Initialize($"Content/ExtMusic/{MatchedSongs[SongIdx]}"))
+#endif
 				{
 					LoadedMusic.Add(MusicList[SongIdx], Entry); // Music file will be added if and only if FNA can properly initialise it.
 					// This also means in regards to music IDs, it will be solely determined by the MusicList variable.

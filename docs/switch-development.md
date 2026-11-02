@@ -162,6 +162,18 @@ checks the selected console version, trial default and Guide async contract.
 The cross-toolchain test reproduces the method-table range failure before
 applying the fix and verifies that mixed data is rejected.
 
+Default builds use no icon and stay asset-free. For a personal build, the
+title thumbnail of the user's own Xbox package can become the launcher icon:
+
+```sh
+python3 scripts/inspect_stfs.py .cache/asset-inspection/terraria-xbla.stfs --extract-icon .cache/icon/terraria-title.png
+python3 scripts/build_managed_probe.py --game --icon .cache/icon/terraria-title.png
+```
+
+The 64×64 PNG is scaled to a 256×256 JPEG with nearest-neighbour filtering. The
+receipt then sets `assets_bundled: true` and records the icon hashes, because
+that NRO contains commercial artwork. Do not distribute it.
+
 For a future authorized transfer, the NRO belongs under `switch/terraria-port/`.
 Prepared Content belongs under `sdmc:/switch/terraria-port/game/Content/`.
 The native host establishes that game working directory before Mono starts;

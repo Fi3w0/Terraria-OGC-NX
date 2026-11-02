@@ -1,6 +1,8 @@
 /* Native host for the generated-texture FNA sample; no Terraria assets. */
 #include "core.h"
 #include <errno.h>
+#include <fcntl.h>
+#include <sys/iosupport.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -34,6 +36,35 @@ static int startup_failure(const char *message, unsigned int code)
     return 1;
 }
 
+#ifdef TERRARIA_GAME
+#define GAME_LOG_PATH "sdmc:/switch/terraria-port/game.log"
+static int game_log_fd = -1;
+
+static ssize_t game_log_write(struct _reent *r, void *fd, const char *ptr, size_t len)
+{
+    (void)r;
+    (void)fd;
+    return write(game_log_fd, ptr, len);
+}
+
+/* mono-nx's file_io_redirect logs through a fully buffered FILE that is only
+ * flushed on a clean exit, so a hang or HOME close loses the final lines.
+ * Write each stdout/stderr line straight to the log instead. */
+static bool redirect_game_log(void)
+{
+    static devoptab_t game_log_device = {.name = "gamelog", .write_r = game_log_write};
+    game_log_fd = open(GAME_LOG_PATH, O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if (game_log_fd < 0)
+        return false;
+    devoptab_list[STD_OUT] = &game_log_device;
+    devoptab_list[STD_ERR] = &game_log_device;
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    setvbuf(stderr, NULL, _IOLBF, 0);
+    printf("--- starting log ---\n");
+    return true;
+}
+#endif
+
 int main(int argc, char **argv)
 {
     (void)argc;
@@ -48,6 +79,13 @@ int main(int argc, char **argv)
         romfsExit();
         return startup_failure("SD directory or RomFS working directory unavailable", error);
     }
+#ifdef TERRARIA_GAME
+    if (!redirect_game_log()) {
+        unsigned int error = errno;
+        romfsExit();
+        return startup_failure("Cannot open " GAME_LOG_PATH, error);
+    }
+#endif
     if (!application_initialize(CONFIG_PATH)) {
         romfsExit();
         return startup_failure("Mono runtime configuration failed", 0);

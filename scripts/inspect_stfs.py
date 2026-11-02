@@ -144,11 +144,23 @@ def stage_content(package, entries, destination):
     return count
 
 
+def title_icon(data):
+    """Return the package's title thumbnail PNG from the STFS metadata header."""
+    size = int.from_bytes(data[0x1716:0x171A], "big")
+    if not 8 < size <= 0x4000 or len(data) < 0x571A + size:
+        raise ValueError("Package has no bounded title thumbnail")
+    icon = data[0x571A:0x571A + size]
+    if icon[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("Title thumbnail is not a PNG")
+    return icon
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("--extract-content", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--extract-icon", type=Path, help="Write the title thumbnail PNG (local builds only)")
     args = parser.parse_args()
     if args.package.stat().st_size > 256 * 1024**2:
         raise ValueError("Package exceeds the 256 MiB inspection limit")
@@ -170,6 +182,9 @@ def main():
               "files": files}
     if args.extract_content:
         report["staged_content_files"] = stage_content(package, entries, args.extract_content)
+    if args.extract_icon:
+        with args.extract_icon.open("xb") as output:
+            output.write(title_icon(package.data))
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + "\n")

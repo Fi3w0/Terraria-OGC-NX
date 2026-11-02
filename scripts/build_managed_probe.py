@@ -27,7 +27,7 @@ def exported_functions(text):
     return sorted(set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*) [TW] ", text, re.MULTILINE)))
 
 
-def main(game=False):
+def main(game=False, icon=None):
     output = ROOT / ("build/switch-game" if game else "build/managed-probe")
     project = ROOT / "platform/switch" / ("game" if game else "managed-probe")
     native_host = ROOT / "platform/switch/managed-probe/native"
@@ -174,7 +174,24 @@ def main(game=False):
     nacp = output / (artifact + ".nacp")
     nro = output / (artifact + ".nro")
     run([devkit / "tools/bin/nacptool", "--create", "TerrariaOGC" if game else "Terraria FNA probe", "Re-Logic / 505 / Engine Software / PPrism" if game else "TerrariaOGC contributors", "0.1.0", nacp], "nacp")
-    run([devkit / "tools/bin/elf2nro", elf, nro, f"--nacp={nacp}", f"--romfsdir={romfs}"], "package")
+    icon_args, icon_receipt = [], None
+    if icon is not None:
+        icon = icon.resolve()
+        # Optional local icon (e.g. the user's package thumbnail). It is commercial
+        # artwork, so the resulting NRO is a personal build and is marked as such.
+        size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                        "stream=width,height", "-of", "csv=p=0", icon], text=True).strip()
+        width, height = (int(v) for v in size.split(","))
+        if width != height or 256 % width:
+            raise ValueError("Icon must be square with a size dividing 256 for exact pixel scaling")
+        jpeg = output / "icon.jpg"
+        run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", icon, "-vf", "scale=256:256:flags=neighbor",
+             "-q:v", "2", jpeg], "icon")
+        icon_args = [f"--icon={jpeg}"]
+        icon_receipt = {"source_sha256": hashlib.sha256(icon.read_bytes()).hexdigest(),
+                        "jpeg_sha256": hashlib.sha256(jpeg.read_bytes()).hexdigest(),
+                        "distribution": "personal build only: icon is user-supplied commercial artwork"}
+    run([devkit / "tools/bin/elf2nro", elf, nro, f"--nacp={nacp}", f"--romfsdir={romfs}", *icon_args], "package")
     elf_header = elf.read_bytes()[:64]
     if elf_header[:5] != b"\x7fELF\x02" or struct.unpack_from("<H", elf_header, 18)[0] != 183:
         raise RuntimeError("Linked output is not an ARM64 ELF")
@@ -182,7 +199,7 @@ def main(game=False):
         raise RuntimeError("Output has no NRO0 header")
     receipt = {"artifact": nro.name, "sha256": hashlib.sha256(nro.read_bytes()).hexdigest(),
                "bytes": nro.stat().st_size, "aot_modules": len(objects), "hardware_tested": False,
-               "terraria_game": game, "assets_bundled": False, "gameplay_tested": False, "host_managed_checks": True,
+               "terraria_game": game, "assets_bundled": icon is not None, "icon": icon_receipt, "gameplay_tested": False, "host_managed_checks": True,
                "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)),
                "managed_sdk": lock, "native_sdk": native_pin,
@@ -207,7 +224,9 @@ if __name__ == "__main__":
     try:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--game", action="store_true", help="Build console-1.01 game instead of the diagnostic")
-        main(parser.parse_args().game)
+        parser.add_argument("--icon", type=Path, help="Local square PNG/JPEG icon; marks the NRO as a personal build")
+        args = parser.parse_args()
+        main(args.game, args.icon)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"build-managed-probe: {error}", file=sys.stderr)
         sys.exit(1)

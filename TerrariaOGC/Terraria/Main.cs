@@ -1123,6 +1123,9 @@ namespace Terraria
 				5
 			});
 #endif
+#if SWITCH
+			var DebugLoadTimer = System.Diagnostics.Stopwatch.StartNew(); // [DEBUG-7c1d]
+#endif
 			try
 			{
 				for (int LogoIdx = 2; LogoIdx < NumSplashLogos; LogoIdx++)
@@ -1222,6 +1225,9 @@ namespace Terraria
 			});
 			UI.LoadContent(Content);
 			CRC32.Initialize();
+#if SWITCH
+			Console.WriteLine($"[DEBUG-7c1d] content thread finished after {DebugLoadTimer.ElapsedMilliseconds} ms; splash ended: {ShowSplash != 0}");
+#endif
 		}
 
 		protected override void UnloadContent()
@@ -1571,6 +1577,15 @@ namespace Terraria
 				case 0:
 					return;
 				case 1:
+#if SWITCH
+					// FNA3D's OpenGL driver runs the loader thread's GPU calls on this
+					// thread when a frame is presented. Blocking in Join() before loading
+					// finishes therefore deadlocks; keep presenting until the thread exits.
+					if (ContentThread.IsAlive)
+					{
+						return;
+					}
+#endif
 					ContentThread.Join();
 					ContentThread = null;
 					ShowSplash = 2;
@@ -2157,6 +2172,13 @@ namespace Terraria
 				DrawSplash(GTime);
 				return;
 			}
+#if SWITCH
+			if (ShowSplash == 1)
+			{
+				GraphicsDevice.Clear(default); // Content is still loading; see Update.
+				return;
+			}
+#endif
 #if !USE_ORIGINAL_CODE
 			FPSCount++;
 #endif

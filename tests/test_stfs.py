@@ -74,6 +74,19 @@ class StfsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "parent"):
             package.entries()
 
+    def test_title_icon_is_bounded_png(self):
+        data = fixture()
+        png = b"\x89PNG\r\n\x1a\n" + b"icon"
+        data[0x1716:0x171A] = len(png).to_bytes(4, "big")
+        data[0x571A:0x571A + len(png)] = png
+        self.assertEqual(stfs.title_icon(bytes(data)), png)
+        data[0x571A] = 0
+        with self.assertRaisesRegex(ValueError, "not a PNG"):
+            stfs.title_icon(bytes(data))
+        data[0x1716:0x171A] = (0x4001).to_bytes(4, "big")
+        with self.assertRaisesRegex(ValueError, "bounded"):
+            stfs.title_icon(bytes(data))
+
     def test_truncated_package_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Truncated"):
             stfs.StfsPackage(fixture()[:-1])
