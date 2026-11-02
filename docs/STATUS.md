@@ -79,6 +79,11 @@ This is an overlay reading reported by the user, without a recorded duration,
 frame-time trace, clock settings or thermal conditions. It does not establish
 sustained 60 FPS or predict Terraria gameplay performance.
 
+For the same probe the user reports CPU approximately 20–40%, GPU 11% and RAM
+13% in Status Monitor. The overlay version, CPU aggregation, memory denominator
+and process/system scope are unknown. Preserve these as reported percentages;
+do not infer absolute memory usage or remaining gameplay capacity from them.
+
 The managed log has not been collected. No frame-time profiling, long-session,
 content-reader or game testing occurred. The generated build receipt's
 `hardware_tested:false` describes build-time verification and is intentionally unchanged; this dated
