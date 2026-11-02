@@ -230,6 +230,15 @@ User-reported problems and outcomes:
   `Guide.IsTrialMode` never runs. Per upstream's license and README, the
   trial-enabled default is unchanged; the user may change that setting on their
   own copy.
+- **Exit to HOME after START (run 3, `TrialActive=False` set by the user).**
+  Log (`.cache/device-logs/run3/game.log`): FNA `StorageContainer` called
+  `Directory.CreateDirectory` under the SDL pref path `saves/...`. .NET made
+  that `sdmc:/...`, which fails the runtime's leading-separator assertion
+  (`Process terminated`). The pref-path hook now returns
+  `/switch/terraria-port/game/saves/console-1.00-patched/`. libnx `fsdev_fixpath`
+  (upstream source) resolves prefix-less `/` paths on the cwd device, which
+  is sdmc after the host's `chdir`. The device run is pending; no host seam
+  reaches the native hook.
 - **Audio "lags kinda".** Not yet diagnosed; needs a description and a log
   from the corrected build.
 

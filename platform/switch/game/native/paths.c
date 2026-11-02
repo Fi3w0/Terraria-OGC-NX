@@ -30,5 +30,9 @@ char *__wrap_SDL_GetPrefPath(const char *org, const char *app)
         SDL_SetError("Could not create the console-1.00-patched save directory: %s", strerror(errno));
         return NULL;
     }
-    return SDL_strdup("saves/console-1.00-patched/");
+    /* .NET's Unix file APIs treat only '/'-prefixed paths as rooted; a relative
+     * root becomes "sdmc:/..." and fails Directory.CreateDirectory. libnx's
+     * fsdev resolves a prefix-less '/' path on the cwd device (sdmc, set by the
+     * host's chdir), so this names the same directory as the mkdir calls above. */
+    return SDL_strdup("/switch/terraria-port/game/saves/console-1.00-patched/");
 }
