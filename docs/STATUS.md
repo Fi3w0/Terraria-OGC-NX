@@ -239,6 +239,16 @@ User-reported problems and outcomes:
   (upstream source) resolves prefix-less `/` paths on the cwd device, which
   is sdmc after the host's `chdir`. The device run is pending; no host seam
   reaches the native hook.
+- **Crash after START with the rooted save path (run 4).** The save directories
+  were created, confirming that fix. The log then ended with `Ran out of
+  trampolines of type 0 in 'romfs:/System.Private.CoreLib.dll' (limit 4096)`.
+  Full-AOT now passes `ntrampolines=16384,nrgctx-trampolines=16384,
+  nimt-trampolines=2048` (option names from the pinned `mono-aot-cross`
+  strings). CoreLib's object shows 458,752-byte specific/RGCTX and
+  114,688-byte IMT tables; the NRO grew about 0.8 MB. Further pool types
+  would report their own type number. The mono-nx rel-3 runtime/cross
+  compiler is a Debug build (`linux.x64.Debug`), so CoreLib `Debug.Assert`s
+  are live and terminate the process.
 - **Audio "lags kinda".** Not yet diagnosed; needs a description and a log
   from the corrected build.
 

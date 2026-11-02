@@ -100,7 +100,11 @@ def main(game=False, icon=None):
          "-a", managed / assembly, *(["all"] if game else []), "-a", managed / "FNA.dll", "all", "-out", trimmed], "trim")
     cross = mono / "artifacts/bin/mono/linux.x64.Debug/cross/linux-x64/libnx-arm64/mono-aot-cross"
     for module in sorted(trimmed.glob("*.dll")):
-        run([cross, "--path=" + str(trimmed), "--aot=full,static,direct-icalls,tool-prefix=aarch64-none-elf-", module], "aot-" + module.stem)
+        # Full AOT reserves fixed trampoline pools per image. The game exhausted the
+        # default 4096 specific trampolines in CoreLib on device ("Ran out of
+        # trampolines of type 0"); RGCTX/IMT pools are raised with it.
+        run([cross, "--path=" + str(trimmed), "--aot=full,static,direct-icalls,tool-prefix=aarch64-none-elf-,"
+             "ntrampolines=16384,nrgctx-trampolines=16384,nimt-trampolines=2048", module], "aot-" + module.stem)
 
     generated = output / "generated"
     generated.mkdir(exist_ok=True)
