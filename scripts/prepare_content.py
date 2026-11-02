@@ -197,7 +197,7 @@ def main():
         source = xma / (entry["name"] + ".xwma")
         source.write_bytes(entry.pop("container"))
         convert(source, music_output / (entry["name"] + ".wav"), entry["channels"], entry["sample_rate"], entry["name"])
-    report = {"game_target": "console-1.01", "asset_revision_verified": False, "game_load_tested": False,
+    report = {"game_target": "console-1.00-patched", "asset_revision_verified": False, "game_load_tested": False,
               "audio_playback_tested": False, "audio_host_decode_checked": True,
               "sound_count": len(sounds), "music": music,
               "source_audio_metadata": sounds,

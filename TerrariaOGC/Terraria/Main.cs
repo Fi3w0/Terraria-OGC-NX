@@ -1123,9 +1123,6 @@ namespace Terraria
 				5
 			});
 #endif
-#if SWITCH
-			var DebugLoadTimer = System.Diagnostics.Stopwatch.StartNew(); // [DEBUG-7c1d]
-#endif
 			try
 			{
 				for (int LogoIdx = 2; LogoIdx < NumSplashLogos; LogoIdx++)
@@ -1225,9 +1222,6 @@ namespace Terraria
 			});
 			UI.LoadContent(Content);
 			CRC32.Initialize();
-#if SWITCH
-			Console.WriteLine($"[DEBUG-7c1d] content thread finished after {DebugLoadTimer.ElapsedMilliseconds} ms; splash ended: {ShowSplash != 0}");
-#endif
 		}
 
 		protected override void UnloadContent()

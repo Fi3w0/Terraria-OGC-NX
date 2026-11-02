@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the full-AOT FNA diagnostic or console-1.01 game from pinned SDKs.
+"""Build the full-AOT FNA diagnostic or console-1.00 (patched) game from pinned SDKs.
 
 All generated files stay in build/. This does not execute or deploy the NRO.
 The upstream FNA assembly is kept rooted during trimming for this bring-up
@@ -223,7 +223,7 @@ def main(game=False, icon=None):
 if __name__ == "__main__":
     try:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("--game", action="store_true", help="Build console-1.01 game instead of the diagnostic")
+        parser.add_argument("--game", action="store_true", help="Build console-1.00 (patched) game instead of the diagnostic")
         parser.add_argument("--icon", type=Path, help="Local square PNG/JPEG icon; marks the NRO as a personal build")
         args = parser.parse_args()
         main(args.game, args.icon)

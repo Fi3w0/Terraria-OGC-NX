@@ -895,7 +895,18 @@ namespace Microsoft.Xna.Framework.Net
             try
             {
                 NetworkSessionAsynchronousCreate AsynchronousCreate = new NetworkSessionAsynchronousCreate(Create);
+#if SWITCH
+                // .NET Core does not support delegate BeginInvoke. A Task is the
+                // equivalent IAsyncResult, carrying asyncState and invoking callback.
+                System.Threading.Tasks.Task<NetworkSession> task = System.Threading.Tasks.Task.Factory.StartNew(
+                    _ => AsynchronousCreate(sessionType, maxLocalGamers, maxGamers, privateGamerSlots, sessionProperties, hostGamer, true),
+                    asyncState);
+                if (callback != null)
+                    task.ContinueWith(completed => callback(completed));
+                return task;
+#else
                 return AsynchronousCreate.BeginInvoke(sessionType, maxLocalGamers, maxGamers, privateGamerSlots, sessionProperties, hostGamer, true, callback, asyncState);
+#endif
             }
             finally
             {

@@ -7,7 +7,7 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <DefineConstants>$(DefineConstants);VERSION_101;SWITCH</DefineConstants>
+    <DefineConstants>$(DefineConstants);VERSION_INITIAL;IS_PATCHED;SWITCH</DefineConstants>
     <GameRoot>$(MSBuildThisFileDirectory)../../../TerrariaOGC</GameRoot>
   </PropertyGroup>
   <ItemGroup>

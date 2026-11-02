@@ -164,13 +164,26 @@ namespace Microsoft.Xna.Framework.GamerServices
 			object asyncState
 		) {
 			GetAchievementsDelegate gad = GetAchievements;
+#if SWITCH
+			// .NET Core does not support delegate BeginInvoke; see NetworkSession.BeginCreate.
+			System.Threading.Tasks.Task<AchievementCollection> task = System.Threading.Tasks.Task.Factory.StartNew(
+				state => ((GetAchievementsDelegate)state)(), gad);
+			if (callback != null)
+				task.ContinueWith(completed => callback(completed));
+			return task;
+#else
 			return gad.BeginInvoke(callback, gad);
+#endif
 		}
 
 		public AchievementCollection EndGetAchievements(IAsyncResult result)
 		{
+#if SWITCH
+			gamerAchievements = ((System.Threading.Tasks.Task<AchievementCollection>)result).Result;
+#else
 			GetAchievementsDelegate gad = (GetAchievementsDelegate)result.AsyncState;
 			gamerAchievements = gad.EndInvoke(result);
+#endif
 			return gamerAchievements;
 		}
 

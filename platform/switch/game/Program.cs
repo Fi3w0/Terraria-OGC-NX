@@ -40,14 +40,27 @@ namespace Terraria.SwitchPort
                 throw new InvalidOperationException("Guide remained visible after a failed Begin");
         }
 
+        // Delegate BeginInvoke throws PlatformNotSupportedException on .NET Core;
+        // the Switch build replaces it with Tasks (also used by NetworkSession.BeginCreate).
+        private static void VerifyAsyncDelegateReplacement()
+        {
+            var gamer = new SignedInGamer("Verify");
+            using var completed = new System.Threading.ManualResetEventSlim();
+            IAsyncResult result = gamer.BeginGetAchievements(_ => completed.Set(), null);
+            if (!completed.Wait(5000))
+                throw new InvalidOperationException("Async achievements callback did not arrive");
+            gamer.EndGetAchievements(result);
+        }
+
         public static int Main(string[] args)
         {
             if (args.Length == 1 && args[0] == "--verify-managed")
             {
-                if (Terraria.Main.VersionNumber != "Xbox360 v1.01" || !Guide.IsTrialMode)
+                if (Terraria.Main.VersionNumber != "Xbox360 v0.7.8" || !Guide.IsTrialMode)
                     throw new InvalidOperationException("Console version or trial default mismatch");
                 VerifyGuideAsyncContract();
-                Console.WriteLine("Console 1.01 game assembly loads; trial defaults to enabled. No game/content execution.");
+                VerifyAsyncDelegateReplacement();
+                Console.WriteLine("Console 1.00 (patched) game assembly loads; trial defaults to enabled. No game/content execution.");
                 return 0;
             }
             try
@@ -62,7 +75,7 @@ namespace Terraria.SwitchPort
                 Environment.SetEnvironmentVariable("FNA3D_FORCE_DRIVER", "opengl");
                 Environment.SetEnvironmentVariable("FNA3D_BACKBUFFER_SCALE_NEAREST", "1");
                 if (!Directory.Exists("Content"))
-                    throw new DirectoryNotFoundException("Prepared console-1.01 assets are required in " + root + "/Content");
+                    throw new DirectoryNotFoundException("Prepared console-1.00 assets are required in " + root + "/Content");
                 // The pinned ContentManager supports raw DDS/TGA textures as
                 // well as XNB. The official prerequisites use those formats.
                 string[] requiredTextures = { "UI/XBController", "UI/XBDPad", "Achievements/Achievement00",

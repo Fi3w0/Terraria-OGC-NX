@@ -29,7 +29,7 @@ check-managed:
 	DOTNET_CLI_TELEMETRY_OPTOUT=1 $(DOTNET) build tools/asset-inspect/XnbInspect.csproj -c Release --nologo
 	$(DOTNET) tools/asset-inspect/bin/Release/net9.0/XnbInspect.dll --self-test
 
-# Asset-free console-1.01 game; content and gameplay verification remain separate.
+# Asset-free console-1.00 (patched) game; content and gameplay verification remain separate.
 switch-game:
 	python3 scripts/build_managed_probe.py --game
 

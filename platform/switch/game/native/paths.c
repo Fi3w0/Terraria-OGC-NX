@@ -26,9 +26,9 @@ char *__wrap_SDL_GetPrefPath(const char *org, const char *app)
     (void)org;
     (void)app;
     if ((mkdir("saves", 0777) != 0 && errno != EEXIST) ||
-        (mkdir("saves/console-1.01", 0777) != 0 && errno != EEXIST)) {
-        SDL_SetError("Could not create the console-1.01 save directory: %s", strerror(errno));
+        (mkdir("saves/console-1.00-patched", 0777) != 0 && errno != EEXIST)) {
+        SDL_SetError("Could not create the console-1.00-patched save directory: %s", strerror(errno));
         return NULL;
     }
-    return SDL_strdup("saves/console-1.01/");
+    return SDL_strdup("saves/console-1.00-patched/");
 }

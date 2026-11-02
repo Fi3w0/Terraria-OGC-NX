@@ -193,6 +193,46 @@ request (log copied first). Game builds can now take a local `--icon`
 (the user's package title thumbnail); such NROs are marked
 `assets_bundled: true` and are not distributable.
 
+## Second launch and 1.00 retarget (2 November 2026)
+
+The `7aa5ce6` build (SHA-256 `91025a96…8dcd`) reached the title screen. Its
+log (ignored `.cache/device-logs/run2/game.log`) recorded content loading
+finishing 23,278 ms after start, after the ~10 s splash. That confirms the
+post-splash `Join()` deadlock hypothesis, and the tagged log line is removed.
+
+User-reported problems and outcomes:
+
+- **Wrong sprites ("cursed" title, black streaked sky).** The supplied package
+  is console 1.00. Cropping the decoded `_sheetSprites` atlas with each source
+  table showed coherent sprites (hearts, sword, mana) with the
+  `VERSION_INITIAL` rectangles and blank or garbled crops with `VERSION_101`.
+  The earlier bounds-only check could not detect this. At the user's choice the
+  Switch build now uses upstream's "Patched Release" (`VERSION_INITIAL;IS_PATCHED`,
+  version string `Xbox360 v0.7.8`). Ocram is not version-gated. Saves move to
+  `saves/console-1.00-patched/`. Prepared Content is unchanged; its manifest's
+  `game_target` label from the earlier run is stale.
+- **Crash to Hekate on Tutorial.** Log: `PlatformNotSupportedException` from
+  `Thread.Abort` in `UI.SetMenu(ERROR)`, reached from `Netplay.CreateSession`.
+  That session failure had been swallowed. The likely trigger is
+  `NetworkSession.BeginCreate`'s delegate `BeginInvoke`, which .NET Core does
+  not support. On Switch, it and `SignedInGamer.BeginGetAchievements` now use
+  `Task`, and `CreateSession` logs its exception. `make check-game` calls
+  `BeginGetAchievements`/`EndGetAchievements`; it failed with
+  `PlatformNotSupportedException` before the fix and passes after. The
+  `NetworkSession` site is left to the device, because it starts a Lidgren peer.
+  **Still open:** the three `WorldGenThread.Abort()` sites in `UI.cs` still
+  throw on .NET 9. Any error, sign-out or cancel during world generation or
+  loading will therefore still fault to Atmosphère.
+- **Trial mode.** Effective trial state is only `Settings.ini` `[Game]
+  TrialActive`. `GamerServicesComponent` is added after `base.Initialize()`, and
+  FNA subscribes to `ComponentAdded` only after `Initialize` returns. The
+  component is therefore never initialized, so the sign-in handler copying
+  `Guide.IsTrialMode` never runs. Per upstream's license and README, the
+  trial-enabled default is unchanged; the user may change that setting on their
+  own copy.
+- **Audio "lags kinda".** Not yet diagnosed; needs a description and a log
+  from the corrected build.
+
 ## User-supplied asset inspection
 
 Original file: `/home/fiw/Downloads/TRRIA-XBLA.rar`, untouched, SHA-256

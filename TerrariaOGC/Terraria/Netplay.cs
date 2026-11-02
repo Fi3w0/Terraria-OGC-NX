@@ -130,8 +130,14 @@ namespace Terraria
 				HasHookEvents = true;
 				Session.StartGame();
 			}
+#if SWITCH
+			catch (Exception error)
+			{
+				Console.Error.WriteLine("Network session creation failed: " + error);
+#else
 			catch (Exception)
 			{
+#endif
 				UI.Error(Lang.MenuText[5], Lang.InterfaceText[20]);
 				UI.MainUI.CurMenuType = MenuType.MAIN;
 				Main.NetMode = (byte)NetModeSetting.LOCAL;
