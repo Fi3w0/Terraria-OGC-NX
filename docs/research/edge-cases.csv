@@ -1,0 +1,100 @@
+id,priority,area,scenario,acceptance,status
+NX-001,P0,Build,Complete nested dependency checkout,FNA managed bindings and FNA3D MojoShader match their pinned commits,Not executed; hardware or implementation validation pending
+NX-002,P0,Build,Clean Linux build with pinned SDK,Managed build and ARM64 static link succeed from documented inputs,Not executed; hardware or implementation validation pending
+NX-003,P0,Build,Windows-specific build hooks excluded,Switch build invokes no Visual C++ projects or Windows DLL copy targets,Not executed; hardware or implementation validation pending
+NX-004,P0,Build,Framework/support assembly integration,GamerServices and Net types resolve once without duplicate definitions,Not executed; hardware or implementation validation pending
+NX-005,P0,Build,SDK and compiler ABI match,Runtime libraries and AOT objects link and execute with the recorded toolchain,Not executed; hardware or implementation validation pending
+NX-006,P0,Build,Interpreter versus full AOT,The same framework sample works in both modes,Not executed; hardware or implementation validation pending
+NX-007,P0,Build,Missing native import,Logs name the library and symbol instead of producing an unexplained crash,Not executed; hardware or implementation validation pending
+NX-008,P0,Build,Reverse native callbacks,Audio and graphics callbacks survive GC and run with the correct ABI,Not executed; hardware or implementation validation pending
+NX-009,P0,Build,Unused codec imports,Link succeeds without unresolved video codec symbols or accidental desktop dependencies,Not executed; hardware or implementation validation pending
+NX-010,P0,Build,Trimmed content readers,All required XNB readers and closed generics remain available,Not executed; hardware or implementation validation pending
+NX-011,P0,Build,Reflected font constructor,Both normal and outline font loading succeed in trimmed AOT,Not executed; hardware or implementation validation pending
+NX-012,P0,Build,Reachable legacy BeginInvoke calls,Unsupported delegate async paths are replaced or demonstrably unreachable,Not executed; hardware or implementation validation pending
+NX-013,P0,Build,ARM64 unsafe tile layout,Actual Tile size and pointer stride match the source assumptions,Not executed; hardware or implementation validation pending
+NX-014,P1,Build,Mixed source encodings,Accented strings compile with intentional encoding and unchanged meaning,Not executed; hardware or implementation validation pending
+NX-015,P0,Launch,Applet-mode startup,Game refuses unsupported applet launch with a readable explanation,Not executed; hardware or implementation validation pending
+NX-016,P0,Launch,Application-mode startup,Synthetic renderer starts with recorded managed/native pool sizes,Not executed; hardware or implementation validation pending
+NX-017,P0,Launch,Repeated launch in one session,No crash caused by runtime thread-stack mappings or stale state,Not executed; hardware or implementation validation pending
+NX-018,P0,Launch,Normal exit,Threads and files finish or the documented process-exit workaround works,Not executed; hardware or implementation validation pending
+NX-019,P0,Launch,Exit while loading,Exit request does not strand startup threads or corrupt files,Not executed; hardware or implementation validation pending
+NX-020,P1,Launch,HOME icon forwarder,Correct application context and NRO path are passed to the working game,Not executed; hardware or implementation validation pending
+NX-021,P1,Launch,Forwarder points to missing NRO,A readable recovery message replaces a silent failure,Not executed; hardware or implementation validation pending
+NX-022,P0,Lifecycle,HOME while playing,Single-player pauses and audio/input transition consistently,Not executed; hardware or implementation validation pending
+NX-023,P0,Lifecycle,Sleep/resume during gameplay,No huge simulation catch-up or phantom input occurs,Not executed; hardware or implementation validation pending
+NX-024,P0,Lifecycle,Sleep while saving,Previous valid save remains recoverable after interruption,Not executed; hardware or implementation validation pending
+NX-025,P1,Lifecycle,Software keyboard opens and cancels,Focus returns correctly and cancellation does not change the name,Not executed; hardware or implementation validation pending
+NX-026,P1,Lifecycle,Long background period,Resume restores timing and resources without memory growth,Not executed; hardware or implementation validation pending
+NX-027,P0,Graphics,Selected SDL ABI consistent,FNA and both native libraries use compatible SDL headers and binaries,Not executed; hardware or implementation validation pending
+NX-028,P0,Graphics,Requested GL profile and version,Renderer logs and verifies the actual desktop GL or GLES3 context,Not executed; hardware or implementation validation pending
+NX-029,P0,Graphics,Sprite shader translation,SpriteBatch output matches a reference including color and transparency,Not executed; hardware or implementation validation pending
+NX-030,P0,Graphics,Render targets and orientation,Water walls tiles and backgrounds composite in the correct order and direction,Not executed; hardware or implementation validation pending
+NX-031,P0,Graphics,Background texture loading,Concurrent startup loading does not deadlock or violate GL context ownership,Not executed; hardware or implementation validation pending
+NX-032,P1,Graphics,Bgr565 uploads,White texture and minimap colors upload correctly,Not executed; hardware or implementation validation pending
+NX-033,P1,Graphics,Atlas bounds and compression,All referenced rectangles fit correctly decoded textures,Not executed; hardware or implementation validation pending
+NX-034,P1,Graphics,Clipping and safe areas,Inventory dialogue and HUD remain visible at 540p and 720p,Not executed; hardware or implementation validation pending
+NX-035,P1,Graphics,Screen-edge and world-edge camera,No tile-array overrun or lighting gaps appear at boundaries,Not executed; hardware or implementation validation pending
+NX-036,P1,Graphics,Zoom and pause transitions,Resource resizing and camera transforms remain consistent,Not executed; hardware or implementation validation pending
+NX-037,P1,Graphics,Font sheets and accented text,All supported language glyphs render without missing characters,Not executed; hardware or implementation validation pending
+NX-038,P1,Graphics,Context after sleep and keyboard,Rendering resumes with valid textures and swap state,Not executed; hardware or implementation validation pending
+NX-039,P0,Assets,Complete version-matched Content folder,Preflight validates required filenames formats and atlas dimensions,Not executed; hardware or implementation validation pending
+NX-040,P0,Assets,Missing UI or achievement resource,Preflight lists exact missing files before game initialization,Not executed; hardware or implementation validation pending
+NX-041,P0,Assets,Wrong console patch or edition,Output identifies version mismatch rather than accepting a broken mixture,Not executed; hardware or implementation validation pending
+NX-042,P1,Assets,PS3 source assets,A separate verified extraction/conversion path exists before claiming support,Not executed; hardware or implementation validation pending
+NX-043,P0,Assets,Converter fails halfway,Original copy remains intact and partial output is marked unusable,Not executed; hardware or implementation validation pending
+NX-044,P1,Assets,Filename case and path separators,Extraction and runtime agree on names on Linux and SD filesystem,Not executed; hardware or implementation validation pending
+NX-045,P1,Assets,Missing music in middle of list,Later tracks do not shift into incorrect music cues,Not executed; hardware or implementation validation pending
+NX-046,P1,Assets,Duplicate or invalid music file,Deterministic matching and an actionable error replace silent fallback,Not executed; hardware or implementation validation pending
+NX-047,P0,Audio,Supported wave encoding,Real sound and music samples decode in the selected native audio build,Not executed; hardware or implementation validation pending
+NX-048,P1,Audio,Loop boundaries and music fades,Music transitions loop and fade without clicks or incorrect cues,Not executed; hardware or implementation validation pending
+NX-049,P1,Audio,Many simultaneous effects,No voice exhaustion crash and no significant callback underruns,Not executed; hardware or implementation validation pending
+NX-050,P1,Audio,Pause/resume and headphone change,Playback state and output route remain consistent,Not executed; hardware or implementation validation pending
+NX-051,P1,Audio,Audio failure logging,Original load error is visible even when game code sets volume to zero,Not executed; hardware or implementation validation pending
+NX-052,P0,Input,Lite integrated controls as player one,A controller is recognized without requiring detachable Joy-Con,Not executed; hardware or implementation validation pending
+NX-053,P0,Input,Physical versus labeled face buttons,Observed XNA states and displayed Switch glyphs agree without double swaps,Not executed; hardware or implementation validation pending
+NX-054,P0,Input,Both sticks plus use/jump simultaneously,Movement aiming attack and jump can run together,Not executed; hardware or implementation validation pending
+NX-055,P1,Input,Digital ZL/ZR values,Triggers reliably produce press/release and expected thresholds,Not executed; hardware or implementation validation pending
+NX-056,P1,Input,Stick drift and deadzones,Character and cursor stay still at rest while fine aim remains usable,Not executed; hardware or implementation validation pending
+NX-057,P1,Input,L/R and stick clicks,Hotbar cycling grapple alternatives and cursor mode work,Not executed; hardware or implementation validation pending
+NX-058,P1,Input,D-pad repeat and menu navigation,Tap hold and diagonal input behave consistently,Not executed; hardware or implementation validation pending
+NX-059,P0,Input,Plus/Minus and system buttons,Pause/map work while HOME/Capture retain their system behavior,Not executed; hardware or implementation validation pending
+NX-060,P1,Input,Focus restoration,Held buttons do not turn into accidental menu confirmation or item use,Not executed; hardware or implementation validation pending
+NX-061,P1,Input,External pad reconnect,Player ownership remains deterministic and input does not stick,Not executed; hardware or implementation validation pending
+NX-062,P1,Input,Unsupported rumble on Lite,Vibration request safely succeeds or becomes a harmless no-op,Not executed; hardware or implementation validation pending
+NX-063,P1,Input,Long Unicode or unsafe name,Length glyph validation and filename sanitization prevent broken persistence,Not executed; hardware or implementation validation pending
+NX-064,P0,Storage,Launch from different working directory,Settings content saves and logs use the same deliberate roots,Not executed; hardware or implementation validation pending
+NX-065,P0,Storage,Read-only RomFS versus SD,Every writable file goes to the intended SD directory,Not executed; hardware or implementation validation pending
+NX-066,P0,Storage,SD full or write denied,Save failure is visible and the previous good save is preserved,Not executed; hardware or implementation validation pending
+NX-067,P0,Storage,Interrupted world save,A validated previous save or temporary-save recovery is available,Not executed; hardware or implementation validation pending
+NX-068,P0,Storage,Interrupted character save,Character inventory and progression remain recoverable,Not executed; hardware or implementation validation pending
+NX-069,P0,Storage,Overlapping autosave/manual save/exit,Saves are serialized and do not overwrite each other's recovery files,Not executed; hardware or implementation validation pending
+NX-070,P1,Storage,Corrupt or truncated save,CRC/version error is reported and a good backup is preserved,Not executed; hardware or implementation validation pending
+NX-071,P1,Storage,Save from wrong console version,Load is refused safely or follows a verified migration path,Not executed; hardware or implementation validation pending
+NX-072,P1,Storage,Native Switch retail saves coexist,Port never reads or overwrites unrelated retail save data,Not executed; hardware or implementation validation pending
+NX-073,P1,Storage,Invalid Settings.ini values,Malformed enums numbers or locale decimal separators use a clear fallback,Not executed; hardware or implementation validation pending
+NX-074,P1,Storage,Gamertag and achievements filename,Profile changes cannot escape the data directory or silently lose progress,Not executed; hardware or implementation validation pending
+NX-075,P0,Achievements,Rijndael round-trip on mono-nx,Known data encrypts and decrypts or a deliberate versioned format is used,Not executed; hardware or implementation validation pending
+NX-076,P1,Achievements,JSON/BSON under trimming,Progress reloads without missing types or implicit reset,Not executed; hardware or implementation validation pending
+NX-077,P0,Performance,Sustained stock-clock single-player,Record update rate presentation rate percentiles and longest stalls,Not executed; hardware or implementation validation pending
+NX-078,P1,Performance,540p versus 720p rendering,Measurements separate rendering gains from CPU simulation bottlenecks,Not executed; hardware or implementation validation pending
+NX-079,P0,Performance,Ocram with servants and projectiles,Fight remains correct and its frame-time cost is measured,Not executed; hardware or implementation validation pending
+NX-080,P1,Performance,Lighting water lava and invasions,Worst-case CPU/GPU workloads are characterized without gameplay errors,Not executed; hardware or implementation validation pending
+NX-081,P1,Performance,Hardmode conversion and world generation,Long operations remain responsive and fit memory,Not executed; hardware or implementation validation pending
+NX-082,P1,Performance,Minimap generation and save during play,Upload and SD stalls are visible in timing data,Not executed; hardware or implementation validation pending
+NX-083,P0,Performance,Repeated world changes and long session,Managed/native memory remains bounded without fragmentation crashes,Not executed; hardware or implementation validation pending
+NX-084,P1,Performance,Heap split exhaustion,Allocation failures name the exhausted pool and preserve save files,Not executed; hardware or implementation validation pending
+NX-085,P1,Performance,Frame counter versus simulation,A claimed 60 FPS also meets intended simulation timing and latency,Not executed; hardware or implementation validation pending
+NX-086,P2,Multiplayer,Offline menu and local session setup,Single-player does not depend on failed online services or delegate calls,Not executed; hardware or implementation validation pending
+NX-087,P2,Multiplayer,LAN session between identical builds,Protocol version identity sockets and reconnect behavior are explicitly verified,Not executed; hardware or implementation validation pending
+NX-088,P2,Multiplayer,Sleep or host disconnect,Timeouts and cleanup do not deadlock or damage local saves,Not executed; hardware or implementation validation pending
+NX-089,P2,Multiplayer,Multiple local views,Additional controllers view allocations UI and performance are independently tested,Not executed; hardware or implementation validation pending
+NX-090,P1,Edition,Early-console progression and Ocram drops,Gameplay and assets match the chosen 1.01 reference,Not executed; hardware or implementation validation pending
+NX-091,P1,Edition,Inherited boss and liquid bugs,Regression records distinguish original/upstream behavior from new port faults,Not executed; hardware or implementation validation pending
+NX-092,P0,Distribution,Asset-free trial-default release,Package honors upstream terms and records the exact source/dependency revisions,Not executed; hardware or implementation validation pending
+NX-093,P0,Build,Reusable toolchain without engineering cache,A clean machine can rebuild or avoid facade artifacts without private cache files,Not executed; hardware or implementation validation pending
+NX-094,P0,Build,AOT MVID and dependency mismatch,Packaging rejects stale native objects paired with changed managed assemblies,Not executed; hardware or implementation validation pending
+NX-095,P0,Build,Runtime patches already upstream,Patch selection follows exact revisions and regression checks without duplicate application,Not executed; hardware or implementation validation pending
+NX-096,P0,Graphics,Narrow SDL3 compatibility resolver,Every direct SDL3 import is audited for semantics and ABI instead of forwarded by name,Not executed; hardware or implementation validation pending
+NX-097,P1,Audio,Multiple physical audio-device opens,Normal SoundEffect and any XACT paths share deliberate physical device ownership,Not executed; hardware or implementation validation pending
+NX-098,P1,Input,Native latch versus console update ordering,Short taps and held input reach the intended simulation tick without loss or duplication,Not executed; hardware or implementation validation pending
+NX-099,P1,Performance,Mesa compiler and driver configuration changes,Performance comparisons hold Mesa and compiler settings fixed or record their differences,Not executed; hardware or implementation validation pending

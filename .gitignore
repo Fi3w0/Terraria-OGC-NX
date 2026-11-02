@@ -1,4 +1,13 @@
 .vs/
+/.cache/
+/.tools/
+/build/
+/dist/
+**/__pycache__/
+*.nro
+*.nacp
+*.elf
+*.map
 *.user
 *.suo
 *.userosscache
