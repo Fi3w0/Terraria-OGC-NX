@@ -50,7 +50,7 @@ internal static class Program
         return output.ToArray();
     }
 
-    internal static object Inspect(byte[] bytes, string name)
+    internal static object Inspect(byte[] bytes, string name, string waveFile = null)
     {
         byte[] payload = Payload(bytes);
         using var stream = new MemoryStream(payload, false);
@@ -74,7 +74,8 @@ internal static class Program
         if (root < 1 || root > count)
             throw new InvalidDataException("Invalid XNB root-reader index");
         object texture = null;
-        if (readers[root - 1].StartsWith("Microsoft.Xna.Framework.Content.Texture2DReader,"))
+        object sound = null;
+        if (readers[root - 1].Split(',')[0] == "Microsoft.Xna.Framework.Content.Texture2DReader")
         {
             int format = reader.ReadInt32(), width = reader.ReadInt32(), height = reader.ReadInt32(), levels = reader.ReadInt32();
             if (width < 1 || width > 16384 || height < 1 || height > 16384 || levels < 1 || levels > 15)
@@ -90,9 +91,63 @@ internal static class Program
             }
             texture = new { format, width, height, levels, mipBytes = sizes };
         }
+        if (readers[root - 1].Split(',')[0] == "Microsoft.Xna.Framework.Content.SoundEffectReader")
+        {
+            int formatLength = reader.ReadInt32();
+            if (formatLength < 16 || formatLength > 256 || formatLength > stream.Length - stream.Position)
+                throw new InvalidDataException("Invalid sound format length");
+            byte[] format = reader.ReadBytes(formatLength);
+            bool big = bytes[3] == 'x';
+            ushort U16(int offset) => big ? BinaryPrimitives.ReadUInt16BigEndian(format.AsSpan(offset))
+                                         : BinaryPrimitives.ReadUInt16LittleEndian(format.AsSpan(offset));
+            uint U32(int offset) => big ? BinaryPrimitives.ReadUInt32BigEndian(format.AsSpan(offset))
+                                       : BinaryPrimitives.ReadUInt32LittleEndian(format.AsSpan(offset));
+            int dataLength = reader.ReadInt32();
+            if (dataLength < 1 || dataLength > stream.Length - stream.Position - 12)
+                throw new InvalidDataException("Sound data exceeds payload");
+            long dataOffset = stream.Position;
+            stream.Position += dataLength;
+            int loopStart = reader.ReadInt32(), loopLength = reader.ReadInt32(), durationMs = reader.ReadInt32();
+            if (waveFile != null)
+                WriteWave(waveFile, format, big, payload.AsSpan((int)dataOffset, dataLength));
+            sound = new { formatTag = U16(0), channels = U16(2), sampleRate = U32(4),
+                          averageBytesPerSecond = U32(8), blockAlign = U16(12), bitsPerSample = U16(14),
+                          formatLength, dataLength, loopStart, loopLength, durationMs, playbackTested = false };
+        }
+        if (waveFile != null && sound == null)
+            throw new InvalidDataException("Only SoundEffect XNBs can be exported as WAVE");
         return new { file = name, platform = (char)bytes[3], version = bytes[4], flags = bytes[5],
                      payloadBytes = payload.Length, rootReader = readers[root - 1], sharedResources = shared,
-                     texture, gpuUploadTested = false };
+                     texture, sound, gpuUploadTested = false };
+    }
+
+    private static void WriteWave(string path, byte[] original, bool big, ReadOnlySpan<byte> data)
+    {
+        byte[] format = (byte[])original.Clone();
+        ushort tag = big ? BinaryPrimitives.ReadUInt16BigEndian(format) : BinaryPrimitives.ReadUInt16LittleEndian(format);
+        if (tag != 0x166 || format.Length != 52)
+            throw new InvalidDataException("Sound export currently requires the verified 52-byte XMA2 format");
+        if (big)
+        {
+            int offset = 0;
+            foreach (int width in new[] { 2, 2, 4, 4, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 1, 1, 2 })
+            {
+                Array.Reverse(format, offset, width);
+                offset += width;
+            }
+            if (offset != format.Length)
+                throw new InvalidDataException("XMA2 format layout mismatch");
+        }
+        if (BinaryPrimitives.ReadUInt16LittleEndian(format.AsSpan(16)) != 34)
+            throw new InvalidDataException("XMA2 extra header length mismatch");
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        using var writer = new BinaryWriter(stream, Encoding.ASCII);
+        writer.Write("RIFF"u8);
+        writer.Write(4 + 8 + format.Length + 8 + data.Length + (data.Length & 1));
+        writer.Write("WAVE"u8);
+        writer.Write("fmt "u8); writer.Write(format.Length); writer.Write(format);
+        writer.Write("data"u8); writer.Write(data.Length); writer.Write(data);
+        if ((data.Length & 1) != 0) writer.Write((byte)0);
     }
 
     private static void SelfTest()
@@ -143,7 +198,48 @@ internal static class Program
         Reject(compressed, "truncated-frame");
         BinaryPrimitives.WriteInt32LittleEndian(compressed.AsSpan(10), MaxBytes + 1);
         Reject(compressed, "excessive-output");
-        Console.WriteLine("Six synthetic XNB checks passed (metadata, length, reader, magic, frame and allocation bounds).");
+        using var soundPayload = new MemoryStream();
+        int soundFormatOffset;
+        using (var writer = new BinaryWriter(soundPayload, Encoding.UTF8, true))
+        {
+            writer.Write7BitEncodedInt(1);
+            writer.Write("Microsoft.Xna.Framework.Content.SoundEffectReader"); // No assembly qualifier, as in supplied XNBs.
+            writer.Write(0); writer.Write7BitEncodedInt(0); writer.Write7BitEncodedInt(1);
+            writer.Write(52);
+            soundFormatOffset = (int)soundPayload.Position;
+            var format = new byte[52];
+            BinaryPrimitives.WriteUInt16BigEndian(format, 0x166);
+            BinaryPrimitives.WriteUInt16BigEndian(format.AsSpan(2), 1);
+            BinaryPrimitives.WriteUInt32BigEndian(format.AsSpan(4), 22050);
+            BinaryPrimitives.WriteUInt16BigEndian(format.AsSpan(12), 2);
+            BinaryPrimitives.WriteUInt16BigEndian(format.AsSpan(14), 16);
+            BinaryPrimitives.WriteUInt16BigEndian(format.AsSpan(16), 34);
+            writer.Write(format); writer.Write(4); writer.Write(new byte[] { 1, 2, 3, 4 });
+            writer.Write(0); writer.Write(0); writer.Write(1);
+        }
+        var soundBytes = new byte[10 + soundPayload.Length];
+        "XNBx"u8.CopyTo(soundBytes); soundBytes[4] = 5;
+        BinaryPrimitives.WriteInt32LittleEndian(soundBytes.AsSpan(6), soundBytes.Length);
+        soundPayload.ToArray().CopyTo(soundBytes, 10);
+        string soundReport = JsonSerializer.Serialize(Inspect(soundBytes, "synthetic-sound.xnb"));
+        if (!soundReport.Contains("\"formatTag\":358") || !soundReport.Contains("\"sampleRate\":22050"))
+            throw new InvalidOperationException("Unqualified big-endian sound reader metadata failed");
+        var badSound = (byte[])soundBytes.Clone();
+        BinaryPrimitives.WriteInt32LittleEndian(badSound.AsSpan(10 + soundFormatOffset - 4), 1024);
+        Reject(badSound, "sound-format-exceeds-payload");
+        string temporary = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
+        try
+        {
+            Inspect(soundBytes, "synthetic-sound.xnb", temporary);
+            byte[] wave = File.ReadAllBytes(temporary);
+            if (!wave.AsSpan(0, 4).SequenceEqual("RIFF"u8) ||
+                BinaryPrimitives.ReadUInt16LittleEndian(wave.AsSpan(20)) != 0x166 ||
+                BinaryPrimitives.ReadUInt32LittleEndian(wave.AsSpan(24)) != 22050 ||
+                !wave.AsSpan(wave.Length - 4).SequenceEqual(new byte[] { 1, 2, 3, 4 }))
+                throw new InvalidOperationException("XMA2 export header/endianness/payload failed");
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        Console.WriteLine("Nine synthetic XNB checks passed, including unqualified sound readers and XMA2 export.");
     }
 
     public static int Main(string[] args)
@@ -157,11 +253,20 @@ internal static class Program
             }
             if (args.Length == 0)
                 throw new ArgumentException("Pass XNB file paths or --self-test");
+            string export = null;
+            if (args[0] == "--export-sound")
+            {
+                if (args.Length < 3)
+                    throw new ArgumentException("Use --export-sound OUTPUT_DIRECTORY XNB...");
+                export = Path.GetFullPath(args[1]);
+                Directory.CreateDirectory(export);
+                args = args[2..];
+            }
             foreach (string path in args)
             {
                 if (new FileInfo(path).Length > MaxBytes)
                     throw new InvalidDataException("XNB file exceeds inspection limit");
-                Console.WriteLine(JsonSerializer.Serialize(Inspect(File.ReadAllBytes(path), path)));
+                Console.WriteLine(JsonSerializer.Serialize(Inspect(File.ReadAllBytes(path), path, export == null ? null : Path.Combine(export, Path.GetFileNameWithoutExtension(path) + ".wav"))));
             }
             return 0;
         }

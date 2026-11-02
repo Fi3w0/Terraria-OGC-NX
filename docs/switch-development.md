@@ -218,8 +218,43 @@ The converter's supplemental inputs and version-specific transformations
 remain unresolved; the source package's console-1.01 compatibility is not
 established. Do not request another download before checking those requirements.
 
+### Preparing Content
+
+`scripts/prepare_content.py` builds a new ignored Content directory from the
+staged raw package and the official TCCS 1.0 `Prerequisites.zip` contents. It
+never modifies its inputs, refuses an existing output directory and requires
+host `ffmpeg`/`ffprobe` plus a built `XnbInspect` (`make check-managed`):
+
+```sh
+python3 scripts/prepare_content.py .cache/asset-inspection/raw/Content .cache/asset-inspection/prerequisites/Content .cache/asset-inspection/prepared-v1
+```
+
+It copies raw Content except `Fonts/` and `Sounds/`, overlays the prerequisite
+DDS/TGA fonts, UI and achievements, and converts audio to MS-ADPCM with
+128-byte blocks (the TCCS default):
+
+- 103 XMA2 SoundEffect XNBs are exported, decoded by ffmpeg and repacked as
+  uncompressed little-endian `XNBw` SoundEffect XNBs, keeping the original
+  loop/duration fields.
+- The 19 simple cues in the big-endian XACT 46/44 wave bank become xWMA
+  containers and then `Content/ExtMusic/<cue>.wav`, the names
+  `SoundManager` matches against `MusicCueNames`.
+
+Each converted file is decoded again as a check. `manifest.json` records
+per-file SHA-256s, ffmpeg's version and explicit `false` flags for game loading,
+playback and revision matching. Unsupported bank layouts, complex cues and
+format drift fail. `tests/test_prepare_content.py` covers these paths with
+synthetic data.
+
+For initial-release content TCCS instead applies `Patches/Sounds.pat`, an
+xdelta3 VCDIFF whose source is a zip that `ZipFile.CreateFromDirectory`
+builds from the Sounds folder on the converting machine. Nothing establishes
+that the patch author's source zip can be reproduced byte for byte, so the
+patch is unused. The decoded console audio may therefore differ from
+TCCS's output. That difference has not been compared by ear or sample.
+
 The FNA sample now has a successful user hardware smoke test. The next milestone
-is prepared-content validation and title-screen execution of the game build.
+is title-screen execution of the game build with the prepared Content.
 Consult `docs/STATUS.md` for current evidence and the source audit for remaining
 risks. Honor upstream `LICENSE.md`, including asset-free, trial-default game
 distributions and attribution.

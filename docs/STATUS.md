@@ -197,6 +197,29 @@ Music still needs extraction/decoding; the supplied big-endian bank has 19
 entries and includes WMA mini-formats. No publisher SHA-256 is supplied by that
 old release's API.
 
+## Prepared Content (host-side only)
+
+`scripts/prepare_content.py` (see `docs/switch-development.md`) produced
+ignored `.cache/asset-inspection/prepared-v1/` from the staged raw Content and
+prerequisites: 323 files, 241 MiB of Content. Its `manifest.json` SHA-256 is
+`30e512a40e7082dfcacb67512165cfac12aa68562ad990d8ea3fbeded97940a2`. A
+second run into a new directory gave identical per-file hashes (ffmpeg 8.1.3,
+host-installed and not pinned by this repository).
+
+- 103 XMA2 sound XNBs → MS-ADPCM `XNBw` SoundEffect XNBs. Channels and rates
+  are preserved; decoded lengths fall within 10% of the declared durations.
+- 19 xWMA wave-bank entries → `Content/ExtMusic/*.wav` MS-ADPCM, names matching
+  the 19 VERSION_101 `MusicCueNames`. Decoded lengths are within 488 samples
+  (~11 ms) of the bank's declared sample counts.
+- The prepared tree satisfies the Switch entry point's presence checks:
+  the nine required textures, no shadowing font XNBs, and `ExtMusic/Music_1.wav`.
+
+TCCS's initial-release `Sounds.pat` xdelta is unused; see the development
+guide for why. Verification: `make check` (21 host tests, including four
+synthetic prepare-content tests) and `make check-managed` (nine XNB checks)
+pass. Nothing here was loaded by FNA, played, rendered or run on the Switch.
+Console-1.01 revision matching remains unverified.
+
 Conversion references: [TCCS source at the inspected revision](https://github.com/PPrism/TCCS/blob/2f206d4de0479d4191d9ffcd441d329d7e953097/Program.cs)
 and [official 1.0 release](https://github.com/PPrism/TCCS/releases/tag/1.0).
 
@@ -212,9 +235,14 @@ and [official 1.0 release](https://github.com/PPrism/TCCS/releases/tag/1.0).
    on hardware once assets are prepared. Adapt inherited Thread.Abort/delegate
    paths before world-generation cancellation or multiplayer testing. Switch
    glyphs, save recovery and background-worker behavior remain unverified.
-4. Resolve converter supplemental assets and console-1.01 revision matching;
-   validate prepared assets without modifying the source archive. PS3 input
-   and later console revisions remain separate unverified work.
+4. With user authorization for a Hekate UMS session, copy `switch-game`'s
+   NRO and receipt to `sdmc:/switch/terraria-port/` (the build from
+   `27d534b` has SHA-256 `f8ea15d8…aab0a`; use the receipt's full value) and
+   `prepared-v1/Content` to `sdmc:/switch/terraria-port/game/Content/`. Verify
+   the hashes, then unmount and eject. Then
+   launch in application mode, collect `sdmc:/switch/terraria-port/game.log`
+   and diagnose content-reader/AOT failures from it. Console-1.01 revision
+   matching, PS3 input and later console revisions remain separate unverified work.
 5. Preserve upstream trial-default and asset-free packaging. HOME forwarders
    follow a working game NRO. No stable-60-FPS claim without Lite measurements.
 
