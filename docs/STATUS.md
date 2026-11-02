@@ -144,6 +144,27 @@ content-reader or game testing occurred. The generated build receipt's
 report records the subsequent user test. Do not mark gameplay edge cases
 passed from this framework-only report.
 
+## Game transfer (2 November 2026)
+
+With the user's authorization, a Hekate UMS session copied the game NRO from
+`27d534b` (SHA-256
+`f8ea15d8a6e578586e2a0512580da40190b311a89588f1457897e66d191aab0a`)
+to `sdmc:/switch/terraria-port/terraria-ogc.nro`, plus `terraria-ogc.receipt.json`.
+`prepared-v1/Content` went to `sdmc:/switch/terraria-port/game/Content/`.
+Nothing existing was overwritten. After unmounting and remounting, all 323
+Content files and both artifacts matched their source SHA-256s when re-read.
+All SD partitions were unmounted, `udisksctl power-off` succeeded and the
+Hekate drive was no longer enumerated. Title-screen launch is pending.
+
+The FNA probe's `managed-probe.log` was copied to ignored
+`.cache/device-logs/`. It records three launches. Each reports about 1.55 GB
+for the libnx heap and 1.54 GB for the Mono heap, the
+OpenGL FNA3D driver, `OpenGL ES 3.2 Mesa 20.1.0-rc3` (nouveau, NV120) and
+SDL2 Switch controller mappings. Only the first launch logged a clean
+`returned 0`. The other two end mid-line, consistent with unflushed output
+when the application is closed externally. Game-log truncation therefore
+cannot by itself locate a failure.
+
 ## User-supplied asset inspection
 
 Original file: `/home/fiw/Downloads/TRRIA-XBLA.rar`, untouched, SHA-256
@@ -235,12 +256,8 @@ and [official 1.0 release](https://github.com/PPrism/TCCS/releases/tag/1.0).
    on hardware once assets are prepared. Adapt inherited Thread.Abort/delegate
    paths before world-generation cancellation or multiplayer testing. Switch
    glyphs, save recovery and background-worker behavior remain unverified.
-4. With user authorization for a Hekate UMS session, copy `switch-game`'s
-   NRO and receipt to `sdmc:/switch/terraria-port/` (the build from
-   `27d534b` has SHA-256 `f8ea15d8…aab0a`; use the receipt's full value) and
-   `prepared-v1/Content` to `sdmc:/switch/terraria-port/game/Content/`. Verify
-   the hashes, then unmount and eject. Then
-   launch in application mode, collect `sdmc:/switch/terraria-port/game.log`
+4. The game and prepared Content are on the SD (see Game transfer). Launch
+   in application mode through HomeNX, collect `sdmc:/switch/terraria-port/game.log`
    and diagnose content-reader/AOT failures from it. Console-1.01 revision
    matching, PS3 input and later console revisions remain separate unverified work.
 5. Preserve upstream trial-default and asset-free packaging. HOME forwarders
