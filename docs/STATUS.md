@@ -48,7 +48,8 @@ projects remain unchanged.
   remain open runtime risks; successful compilation is not proof of them.
 - User-reported Switch Lite execution of the FNA probe now passes the visual,
   input and generated-tone smoke test. See the hardware record below for the
-  evidence limits. No game execution or FPS measurements; all imported gameplay
+  evidence limits. The user also reports Status Monitor showing 60 FPS for the
+  probe. No game execution or gameplay FPS measurements; all imported gameplay
   edge cases remain pending.
 
 The native probe's earlier bootstrap whiteout and relocated SDL-path failures
@@ -73,9 +74,14 @@ collective user-reported smoke-test result, not separately logged measurements.
 The lower B position matches the probe's XNA A action; final Switch glyphs and
 gameplay mapping remain future work.
 
-The managed log has not been collected. No timing, long-session, content-reader
-or game testing occurred. The generated build receipt's `hardware_tested:false`
-describes build-time verification and is intentionally unchanged; this dated
+The user subsequently reported that Status Monitor shows 60 FPS for this probe.
+This is an overlay reading reported by the user, without a recorded duration,
+frame-time trace, clock settings or thermal conditions. It does not establish
+sustained 60 FPS or predict Terraria gameplay performance.
+
+The managed log has not been collected. No frame-time profiling, long-session,
+content-reader or game testing occurred. The generated build receipt's
+`hardware_tested:false` describes build-time verification and is intentionally unchanged; this dated
 report records the subsequent user test. Do not mark gameplay edge cases
 passed from this framework-only report.
 
