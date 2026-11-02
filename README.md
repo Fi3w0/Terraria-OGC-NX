@@ -1,6 +1,6 @@
 > Switch port development: [build and testing](docs/switch-development.md),
 > [current status](docs/STATUS.md), and [agent instructions](AGENTS.md).
-> Asset-free SDL2 and full-AOT C#/FNA diagnostics build for Switch; the game port is unfinished.
+> Switch diagnostics and an initial asset-free console-1.01 game NRO build; gameplay verification is unfinished.
 
 # TerrariaOGC: A modern port of 'Old-Gen' Console Terraria
 # **PLEASE SUPPORT THE OFFICIAL RELEASES OF TERRARIA**

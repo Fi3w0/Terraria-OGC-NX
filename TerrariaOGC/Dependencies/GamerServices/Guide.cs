@@ -8,14 +8,22 @@
 #endregion
 
 #region Using Statements
+#if SWITCH
+using SDL2;
+#else
 using SDL3;
+#endif
 using System;
 using System.Collections.Generic;
+#if !SWITCH
 using System.Drawing;
+#endif
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+#if !SWITCH
 using System.Windows.Forms; // Would like this to be removed and just have SDL do it but with colours.
+#endif
 #endregion
 
 namespace Microsoft.Xna.Framework.GamerServices
@@ -29,7 +37,11 @@ namespace Microsoft.Xna.Framework.GamerServices
 			// FIXME: Should we use SDL here? -flibit
 			get
 			{
+#if SWITCH
+				return SDL.SDL_IsScreenSaverEnabled() == SDL.SDL_bool.SDL_TRUE;
+#else
 				return SDL.SDL_ScreenSaverEnabled();
+#endif
 			}
 			set
 			{
@@ -50,14 +62,25 @@ namespace Microsoft.Xna.Framework.GamerServices
 			set;
 		}
 
+#if SWITCH
+		private static bool switchVisible;
+#endif
+
 		public static bool IsVisible
 		{
 			get
 			{
+#if SWITCH
+				return switchVisible;
+#else
 				return false;
+#endif
 			}
 			set
 			{
+#if SWITCH
+				switchVisible = value;
+#endif
 			}
 		}
 
@@ -137,7 +160,11 @@ namespace Microsoft.Xna.Framework.GamerServices
 
 		static Guide()
 		{
+#if SWITCH
+			IsTrialMode = true;
+#else
 			IsTrialMode = false;
+#endif
 			SimulateTrialMode = false;
 		}
 
@@ -162,6 +189,7 @@ namespace Microsoft.Xna.Framework.GamerServices
 				false
 			);
 		}
+#if !SWITCH
 		private static Task<string> ShowInputBox(string title, string description, string defaultText = "", bool usePasswordMode = false)
 		{
 			if (IsVisible)
@@ -173,6 +201,8 @@ namespace Microsoft.Xna.Framework.GamerServices
 			return result;
 		}
 
+#endif
+
 		public static IAsyncResult BeginShowKeyboardInput(
 			PlayerIndex player,
 			string title,
@@ -182,15 +212,26 @@ namespace Microsoft.Xna.Framework.GamerServices
 			object state,
 			bool usePasswordMode
 		) {
+#if SWITCH
+			return Terraria.SwitchPort.GuideDialogs.Begin(
+				() => Terraria.SwitchPort.GuideDialogs.ShowKeyboard(title, description, defaultText, usePasswordMode), callback, state);
+#else
 			return ShowInputBox(title, description, defaultText, usePasswordMode);
+#endif
 		}
 
 		public static string EndShowKeyboardInput(IAsyncResult result)
 		{
 			var State = (Task<string>)result;
+#if SWITCH
+			try { return State.GetAwaiter().GetResult(); }
+			finally { IsVisible = false; }
+#else
 			return State.Result;
+#endif
 		}
 
+#if !SWITCH
 		private static Task<int?> ShowMessageBox(string title,
 			string text,
 			IEnumerable<string> buttons,
@@ -210,6 +251,8 @@ namespace Microsoft.Xna.Framework.GamerServices
 			return result;
 		}
 
+#endif
+
 		public static IAsyncResult BeginShowMessageBox(
 			PlayerIndex player,
 			string title,
@@ -220,7 +263,12 @@ namespace Microsoft.Xna.Framework.GamerServices
 			AsyncCallback callback,
 			object state
 			) {
+#if SWITCH
+			return Terraria.SwitchPort.GuideDialogs.Begin(
+				() => Terraria.SwitchPort.GuideDialogs.ShowMessage(title, text, buttons.ToList(), focusButton, player), callback, state);
+#else
 			return ShowMessageBox(title, text, buttons, focusButton, icon);
+#endif
 		}
 
 		public static IAsyncResult BeginShowMessageBox(
@@ -238,7 +286,12 @@ namespace Microsoft.Xna.Framework.GamerServices
 		public static int? EndShowMessageBox(IAsyncResult result)
 		{
 			var State = (Task<int?>)result;
+#if SWITCH
+			try { return State.GetAwaiter().GetResult(); }
+			finally { IsVisible = false; }
+#else
 			return State.Result;
+#endif
 		}
 
 		public static void DelayNotifications(TimeSpan delay)
@@ -317,6 +370,7 @@ namespace Microsoft.Xna.Framework.GamerServices
 
 		#endregion
 
+#if !SWITCH
 		#region Private InputShow Method
 		private static Form InputDialog;
 		private static TaskCompletionSource<string> InputCompletion;
@@ -484,5 +538,6 @@ namespace Microsoft.Xna.Framework.GamerServices
 			return MessageCompletion.Task;
 		}
 		#endregion
+#endif
 	}
 }

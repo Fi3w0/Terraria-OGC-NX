@@ -142,6 +142,14 @@ namespace Terraria
 		{
 			while ((PlayerIndex)CurrentMess.PlayerIdx == Controller)
 			{
+#if SWITCH
+                if (MessBoxResult != null)
+                {
+                    SwitchPort.GuideDialogs.Cancel(Controller);
+                    Guide.EndShowMessageBox(MessBoxResult);
+                    MessBoxResult = null;
+                }
+#endif
 				if (MessBoxResult == null)
 				{
 					NextMessage();

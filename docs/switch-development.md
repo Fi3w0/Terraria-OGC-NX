@@ -137,6 +137,51 @@ RomFS/SD/configuration errors have a console error page. The pinned runtime's
 process-exit workaround is retained in `probe.ini`. No application has been
 installed or run on a console by this build.
 
+## Build the console-1.01 game
+
+With both SDKs and pinned dependencies already bootstrapped:
+
+```sh
+make check-game
+make switch-game
+```
+
+This uses `platform/switch/game/Terraria.Switch.csproj`, separate from Windows,
+with `VERSION_101;SWITCH`. The build restores the checksum-locked upstream
+Newtonsoft.Json version, compiles the actual gameplay and existing support
+sources, preserves the game/FNA assemblies through trimming, full-AOT compiles,
+validates/places Mono's relative method tables near their code, and packages
+an asset-free ARM64 NRO. Build logs retain compiler/analyzer/ILLink warnings.
+
+Outputs are `build/switch-game/terraria-ogc.nro`, `receipt.json`, native objects,
+RomFS metadata and logs. This is an integration build: **title-screen and game
+execution have not passed hardware testing**. A generated NRO is not evidence
+of asset compatibility, generic AOT completeness or save/world correctness.
+The host `--verify-managed` check avoids graphics and game initialization; it
+checks the selected console version, trial default and Guide async contract.
+The cross-toolchain test reproduces the method-table range failure before
+applying the fix and verifies that mixed data is rejected.
+
+For a future authorized transfer, the NRO belongs under `switch/terraria-port/`.
+Prepared Content belongs under `sdmc:/switch/terraria-port/game/Content/`.
+The native host establishes that game working directory before Mono starts;
+SDL2 base/preference path wrappers keep assets/settings there and FNA saves
+under `game/saves/console-1.01/`. Mono metadata stays read-only in RomFS.
+Logs use `sdmc:/switch/terraria-port/game.log`. Do not copy the raw Content set
+and assume conversion is complete. No game NRO or assets were transferred in
+this milestone. Always flush, unmount all Switch partitions and eject after
+any authorized Hekate UMS transfer.
+
+The Switch dialog adapter removes Forms, retains visibility until End,
+renders messages using the game's font/panel primitives and calls the libnx
+software keyboard for text entry. These paths require device testing after
+content is ready; the successful FNA probe does not exercise them. Software
+keyboard APIs were checked in the pinned SDK headers and the
+[libnx implementation](https://github.com/switchbrew/libnx/blob/master/nx/source/applets/swkbd.c).
+Inherited Thread.Abort and delegate BeginInvoke paths remain unsupported
+runtime risks. Do not declare world-generation cancellation or multiplayer
+ready merely because their code compiles.
+
 ## Asset inspection and next stage
 
 **Real gameplay requires version-matched console assets.** Neither probe needs
@@ -173,8 +218,8 @@ The converter's supplemental inputs and version-specific transformations
 remain unresolved; the source package's console-1.01 compatibility is not
 established. Do not request another download before checking those requirements.
 
-The next milestone is physical execution of the full-AOT FNA sample, followed
-by the actual game's platform adaptations and validated asset preparation.
+The FNA sample now has a successful user hardware smoke test. The next milestone
+is prepared-content validation and title-screen execution of the game build.
 Consult `docs/STATUS.md` for current evidence and the source audit for remaining
 risks. Honor upstream `LICENSE.md`, including asset-free, trial-default game
 distributions and attribution.

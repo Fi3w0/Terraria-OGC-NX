@@ -23,8 +23,10 @@ Each artifact's adjacent `receipt.json` records its current SHA-256, source
 revision/hashes, SDK provenance, Git state and explicit verification limits.
 Use the receipt matching the tested NRO; AOT output is not claimed to be
 byte-identical between builds. Logs and artifacts remain ignored. The actual
-Terraria game has not been ported or built for Switch; upstream Windows game
-projects remain unchanged.
+Terraria console-1.01 source now also compiles and packages as an asset-free
+Switch game NRO (`make switch-game`). Its title screen and gameplay have not
+been executed. Upstream Windows projects remain unchanged; platform hooks are
+conditional on `SWITCH`.
 
 ## Verification evidence
 
@@ -54,6 +56,58 @@ projects remain unchanged.
 
 The native probe's earlier bootstrap whiteout and relocated SDL-path failures
 were fixed with focused regressions, without modifying host `/opt` paths.
+
+## Game integration milestone
+
+`platform/switch/game/Terraria.Switch.csproj` compiles the actual game and its
+existing GamerServices/network compatibility sources for .NET 9 with
+`VERSION_101;SWITCH`. Newtonsoft.Json retains upstream version 13.0.3, now with
+a checksum-bearing NuGet lock file. No replacement game logic was introduced.
+
+`make switch-game` produces `build/switch-game/terraria-ogc.nro`, full-AOT
+compiled as 50 modules with the same pinned framework/runtime as the successful
+probe (approximately 195 MiB NRO in this integration build). The
+receipt records source/dependency/DLL/object hashes and clearly marks game
+execution as untested. No commercial assets are embedded or copied to the SD.
+
+The Switch entry point uses the native host's dedicated SD working directory
+`sdmc:/switch/terraria-port/game/`. Content/settings/crash diagnostics stay
+separate from retail saves; SDL2 preference paths put FNA storage beneath
+`saves/console-1.01/`. The native host keeps managed metadata in RomFS and logs
+to `sdmc:/switch/terraria-port/game.log`. Missing basic prepared-content files
+fail before game construction. These presence checks are not a complete asset
+compatibility validator. Native paths/keyboard/dialogs still need device tests.
+
+Desktop Forms dialogs are excluded from the Switch build. Messages use the
+existing game font/panel renderer with D-pad selection, physical B confirmation
+and A cancellation. Text entry calls the pinned libnx software keyboard through
+an explicit native import. Guide visibility persists until End; callbacks/state,
+overlap rejection and synchronous failure cleanup are host-checked. Signing
+out cancels a pending message rather than spinning in the inherited removal
+loop. Switch audio/content loading failures are logged and propagated rather
+than silently muted. Trial mode defaults to enabled.
+
+The first full game link failed with `R_AARCH64_CALL26` overflow. Investigation
+found Mono's BL-encoded method-address tables in `.data.rel.ro`, more than
+128 MiB from their methods under the standard Switch layout. The fix validates
+that each section contains exactly the compiler's symbol-bounded table, then
+places it beside that input module's text. It does not remove methods, relax
+relocation errors or move unknown mixed data. A synthetic cross-toolchain test
+reproduces the original failure, links after the fix, checks adjacency and
+rejects unexpected trailing data. The full game then links successfully.
+See `scripts/aot_layout.py` and `tests/check_aot_layout.py`.
+
+Verification: `make check-game` passes managed compilation, console-version/
+trial-default/Guide-async host checks and the real ARM64 layout regression.
+The five modified upstream source files preserve their non-Switch branches
+modulo whitespace in a preprocessor comparison. Compiler/analyzer warnings
+remain visible, including inherited unsupported `Thread.Abort` calls and
+legacy delegate BeginInvoke paths. Those need platform adaptation before
+world-generation cancellation or multiplayer can be called supported.
+
+Prepared assets remain the next blocker for title-screen execution. In
+particular, this build retains TerrariaOGC's replacement-font loader; raw
+SpriteFont XNB files are not silently substituted or declared compatible.
 
 ## Hardware smoke test: user report
 
@@ -120,6 +174,32 @@ inputs and version-specific transformations still need verification. No
 converted game-ready Content folder is available. Do not ask for another
 archive before resolving those requirements. No commercial assets are in Git.
 
+A source-only bounds comparison selected the VERSION_101 atlas branches:
+all 1,561 sprite rectangles and 226 tile rectangles fit the supplied atlas
+dimensions. This rules out that dimensional mismatch only; it does not verify
+pixel arrangement or establish asset revision. TCCS's conversion source confirms
+that its supplemental Prerequisites folder replaces Fonts and adds UI, Images
+and Achievements independently of extracting the supplied STFS package. No such
+folder was found alongside the supplied archive in Downloads. The user confirms they have neither
+that Prerequisites folder nor an already converted console-1.01 Content set.
+GitHub's release API confirms the official TCCS 1.0 release supplies
+`Prerequisites.zip` (11,792,720 bytes), alongside two converter executables.
+The user was given the exact release link and asked to save only that ZIP in
+Downloads for inspection. The user placed that ZIP in Downloads; it passed `ZipFile.testzip` with 93
+entries and SHA-256
+`b1b9eb17b74d738666d23ab6650b1e219be501db9fcc0f580847ae6f4fa3d4d9`.
+It was staged only under ignored `.cache/asset-inspection/prerequisites/`.
+It contains DDS/TGA font/UI/achievement supplements, two rating XNBs and the
+initial-version sound delta patch; no executables. The pinned FNA ContentManager
+supports these raw texture extensions directly. Prepared staging must exclude
+the original Fonts XNBs, which otherwise shadow those replacement textures.
+Music still needs extraction/decoding; the supplied big-endian bank has 19
+entries and includes WMA mini-formats. No publisher SHA-256 is supplied by that
+old release's API.
+
+Conversion references: [TCCS source at the inspected revision](https://github.com/PPrism/TCCS/blob/2f206d4de0479d4191d9ffcd441d329d7e953097/Program.cs)
+and [official 1.0 release](https://github.com/PPrism/TCCS/releases/tag/1.0).
+
 ## Next concrete steps
 
 1. Collect exact Horizon/Atmosphere/HomeNX versions and the managed log on the
@@ -128,10 +208,10 @@ archive before resolving those requirements. No commercial assets are in Git.
 2. Review ILLink warnings and test reflection/generic readers before treating
    the sample as a proven runtime. Runtime problems should be diagnosed against
    the pinned APIs and logs, not addressed with fabricated imports/stubs.
-3. Integrate the actual game's platform surface while preserving Windows
-   behavior: entry point, Windows Forms/platform services, input prompts,
-   writable save paths, background workers and content loading. Inspect source
-   and relevant audit rows before each adaptation.
+3. Validate the new game startup/native keyboard/message/SD-path integration
+   on hardware once assets are prepared. Adapt inherited Thread.Abort/delegate
+   paths before world-generation cancellation or multiplayer testing. Switch
+   glyphs, save recovery and background-worker behavior remain unverified.
 4. Resolve converter supplemental assets and console-1.01 revision matching;
    validate prepared assets without modifying the source archive. PS3 input
    and later console revisions remain separate unverified work.

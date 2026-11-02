@@ -1,4 +1,4 @@
-.PHONY: bootstrap-switch bootstrap-managed switch-probe managed-probe game-deps check check-managed
+.PHONY: bootstrap-switch bootstrap-managed switch-probe managed-probe game-deps check check-managed switch-game check-game
 
 DOTNET := .tools/dotnet/dotnet
 
@@ -28,3 +28,13 @@ check-managed:
 	$(DOTNET) platform/switch/managed-probe/bin/Release/net9.0/TerrariaFnaProbe.dll --verify-managed
 	DOTNET_CLI_TELEMETRY_OPTOUT=1 $(DOTNET) build tools/asset-inspect/XnbInspect.csproj -c Release --nologo
 	$(DOTNET) tools/asset-inspect/bin/Release/net9.0/XnbInspect.dll --self-test
+
+# Asset-free console-1.01 game; content and gameplay verification remain separate.
+switch-game:
+	python3 scripts/build_managed_probe.py --game
+
+check-game:
+	DOTNET_CLI_TELEMETRY_OPTOUT=1 $(DOTNET) restore platform/switch/game/Terraria.Switch.csproj --locked-mode
+	DOTNET_CLI_TELEMETRY_OPTOUT=1 $(DOTNET) build platform/switch/game/Terraria.Switch.csproj -c Release --nologo --no-restore
+	$(DOTNET) platform/switch/game/bin/Release/net9.0/TerrariaOGC.Switch.dll --verify-managed
+	python3 tests/check_aot_layout.py

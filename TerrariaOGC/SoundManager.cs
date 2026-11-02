@@ -1,6 +1,8 @@
 ﻿#if !USE_ORIGINAL_CODE
 using Microsoft.Xna.Framework.Audio;
+#if !SWITCH
 using SDL3;
+#endif
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -58,7 +60,11 @@ namespace Terraria
 		{
 			if (LoadedMusic.Count != MusicCount)
 			{
+				#if SWITCH
+				throw new InvalidDataException(MusicError);
+#else
 				return SDL.SDL_ShowSimpleMessageBox(SDL.SDL_MessageBoxFlags.SDL_MESSAGEBOX_WARNING, "Loaded music mismatch", MusicError, GameWindow);
+#endif
 			}
 			else { return true; }
 		}

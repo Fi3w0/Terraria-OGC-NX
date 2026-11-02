@@ -23,7 +23,8 @@ build = load("build_switch_probe")
 bootstrap = load("bootstrap_switch")
 with mock.patch.dict("sys.modules", {"bootstrap_switch": bootstrap}):
     managed = load("bootstrap_managed")
-with mock.patch.dict("sys.modules", {"build_switch_probe": build}):
+layout = load("aot_layout")
+with mock.patch.dict("sys.modules", {"build_switch_probe": build, "aot_layout": layout}):
     managed_build = load("build_managed_probe")
 
 

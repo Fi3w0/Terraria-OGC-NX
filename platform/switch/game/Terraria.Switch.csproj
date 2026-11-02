@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>TerrariaOGC.Switch</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);VERSION_101;SWITCH</DefineConstants>
+    <GameRoot>$(MSBuildThisFileDirectory)../../../TerrariaOGC</GameRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="$(GameRoot)/**/*.cs" Exclude="$(GameRoot)/obj/**;$(GameRoot)/bin/**;$(GameRoot)/Terraria/Program.cs" />
+    <ProjectReference Include="../framework/FNA.Switch.csproj" />
+    <Reference Include="Lidgren.Network">
+      <HintPath>$(GameRoot)/Dependencies/Lidgren.Network.dll</HintPath>
+    </Reference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

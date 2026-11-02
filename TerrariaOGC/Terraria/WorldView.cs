@@ -3,7 +3,9 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.GamerServices;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+#if !SWITCH
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
+#endif
 using static Terraria.Tile;
 
 namespace Terraria

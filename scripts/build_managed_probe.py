@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build a standalone full-AOT FNA sample from the project's pinned sources/SDKs.
+"""Build the full-AOT FNA diagnostic or console-1.01 game from pinned SDKs.
 
 All generated files stay in build/. This does not execute or deploy the NRO.
 The upstream FNA assembly is kept rooted during trimming for this bring-up
 sample; generic content-reader completeness still needs separate testing.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -17,16 +18,23 @@ import sys
 from pathlib import Path
 
 from build_switch_probe import relocate_flag
+from aot_layout import place_method_table
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "build/managed-probe"
 
 
 def exported_functions(text):
     return sorted(set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*) [TW] ", text, re.MULTILINE)))
 
 
-def main():
+def main(game=False):
+    output = ROOT / ("build/switch-game" if game else "build/managed-probe")
+    project = ROOT / "platform/switch" / ("game" if game else "managed-probe")
+    native_host = ROOT / "platform/switch/managed-probe/native"
+    project_file = project / ("Terraria.Switch.csproj" if game else "ManagedProbe.csproj")
+    assembly = "TerrariaOGC.Switch.dll" if game else "TerrariaFnaProbe.dll"
+    artifact = "terraria-ogc" if game else "terraria-fna-probe"
+    config = "game.ini" if game else "probe.ini"
     devkit = ROOT / ".tools/devkitpro-root/opt/devkitpro"
     sdk = ROOT / ".tools/mono-nx-sdk"
     mono = sdk / "dotnet_runtime"
@@ -52,8 +60,8 @@ def main():
     version = subprocess.check_output([dotnet, "--version"], env=env, cwd=ROOT, text=True).strip()
     if version != lock["dotnet"]["version"]:
         raise RuntimeError(f"Host .NET SDK version mismatch: {version}")
-    OUT.mkdir(parents=True, exist_ok=True)
-    logs = OUT / "logs"
+    output.mkdir(parents=True, exist_ok=True)
+    logs = output / "logs"
     logs.mkdir(exist_ok=True)
 
     def run(command, log_name):
@@ -66,10 +74,11 @@ def main():
             tail = (logs / (log_name + ".log")).read_text(errors="replace").splitlines()[-20:]
             raise RuntimeError(f"{log_name} failed:\n" + "\n".join(tail))
 
-    project = ROOT / "platform/switch/managed-probe"
     managed = project / "bin/Release/net9.0"
-    run([dotnet, "build", project / "ManagedProbe.csproj", "-c", "Release", "--nologo"], "managed-build")
-    run([dotnet, managed / "TerrariaFnaProbe.dll", "--verify-managed"], "managed-host-check")
+    if game:
+        run([dotnet, "restore", project_file, "--locked-mode"], "managed-restore")
+    run([dotnet, "build", project_file, "-c", "Release", "--nologo", *(["--no-restore"] if game else [])], "managed-build")
+    run([dotnet, managed / assembly, "--verify-managed"], "managed-host-check")
     for library in ("FNA3D", "FAudio"):
         directory = ROOT / "build/fna-native" / library
         run(["cmake", "-S", ROOT / "external" / library, "-B", directory,
@@ -79,7 +88,7 @@ def main():
              f"-DSDL2_LIBRARIES={devkit}/portlibs/switch/lib/libSDL2.a"], library + "-configure")
         run(["cmake", "--build", directory, "--parallel", "4"], library + "-build")
     # A fresh trim directory prevents stale modules from a previous dependency set.
-    trimmed = OUT / "trimmed"
+    trimmed = output / "trimmed"
     if trimmed.exists():
         shutil.rmtree(trimmed)
     linker = mono / "artifacts/bin/Mono.Linker/Debug/net9.0/illink.dll"
@@ -88,15 +97,18 @@ def main():
          "-d", mono / "artifacts/bin/runtime/net9.0-libnx-Debug-arm64", "-d", managed,
          "-x", descriptors / "ILLink.Descriptors.xml", "-x", descriptors / "ILLink.LinkAttributes.xml",
          "--feature", "System.Resources.UseSystemResourceKeys", "true", "--trim-mode", "link",
-         "-a", managed / "TerrariaFnaProbe.dll", "-a", managed / "FNA.dll", "all", "-out", trimmed], "trim")
+         "-a", managed / assembly, *(["all"] if game else []), "-a", managed / "FNA.dll", "all", "-out", trimmed], "trim")
     cross = mono / "artifacts/bin/mono/linux.x64.Debug/cross/linux-x64/libnx-arm64/mono-aot-cross"
     for module in sorted(trimmed.glob("*.dll")):
         run([cross, "--path=" + str(trimmed), "--aot=full,static,direct-icalls,tool-prefix=aarch64-none-elf-", module], "aot-" + module.stem)
 
-    generated = OUT / "generated"
+    generated = output / "generated"
     generated.mkdir(exist_ok=True)
     nm = devkit / "devkitA64/bin/aarch64-none-elf-nm"
     objects = sorted(trimmed.glob("*.dll.o"))
+    if game:
+        for obj in objects:
+            place_method_table(obj, devkit)
     registrations = []
     for obj in objects:
         symbols = subprocess.check_output([nm, "--defined-only", "--format=posix", obj], text=True)
@@ -124,14 +136,18 @@ def main():
     arch = ["-march=armv8-a+crc+crypto", "-mtune=cortex-a57", "-mtp=soft", "-fPIE"]
     flags = [*arch, "-std=gnu11", "-O2", "-ffunction-sections", "-D__SWITCH__", "-D_GNU_SOURCE",
              "-DU_DISABLE_RENAMING=1", "-DDLSHIM_SDL2=1", *["-I" + str(p) for p in includes]]
-    sources = [project / "native/main.c", project / "native/fna_imports.c",
+    sources = [native_host / "main.c", native_host / "fna_imports.c",
                *[shared / name for name in ["core.c", "io_util.c", "io_shims.c", "heap.c", "dl_shim.c",
                                             "dl_shim_libnx.c", "dl_shim_dotnet.c", "third_party/ini/ini.c"]],
                *sorted(generated.glob("*_symbols.c"))]
+    if game:
+        flags.append("-DTERRARIA_GAME=1")
+        sources.extend(sorted((project / "native").glob("*.c")))
     native_objects = []
     for index, c_file in enumerate(sources):
-        obj = OUT / f"native-{index}.o"
-        run([devkit / "devkitA64/bin/aarch64-none-elf-gcc", *flags, "-c", c_file, "-o", obj], "native-" + str(index))
+        obj = output / f"native-{index}.o"
+        own_warnings = ["-Wall", "-Wextra", "-Werror"] if game and c_file.is_relative_to(project) else []
+        run([devkit / "devkitA64/bin/aarch64-none-elf-gcc", *flags, *own_warnings, "-c", c_file, "-o", obj], "native-" + str(index))
         native_objects.append(obj)
     static_libs = [*sorted((mono / "artifacts/bin/native/net9.0-libnx-Debug-arm64").glob("*.a")),
                    *[mono / "artifacts/obj/mono/libnx.arm64.Debug/out/lib" / name for name in
@@ -141,22 +157,23 @@ def main():
                    *sorted((sdk / "icu/libnx/lib").glob("*.a")), archives["FNA3D"], archives["FAudio"],
                    ROOT / "build/fna-native/FNA3D/libmojoshader.a"]
     sdl_flags = [relocate_flag(f, devkit) for f in shlex.split(subprocess.check_output([devkit / "portlibs/switch/bin/sdl2-config", "--libs"], text=True))]
-    elf = OUT / "terraria-fna-probe.elf"
+    elf = output / (artifact + ".elf")
     run([devkit / "devkitA64/bin/aarch64-none-elf-g++", *arch, f"-specs={devkit}/libnx/switch.specs",
+         *(["-Wl,--wrap=SDL_GetBasePath", "-Wl,--wrap=SDL_GetPrefPath"] if game else []),
          *native_objects, *objects, "-Wl,--wrap=dlshim_loadLibrary", "-Wl,--wrap=dlshim_getSymbol",
-         "-Wl,--gc-sections", f"-Wl,-Map,{OUT}/terraria-fna-probe.map", "-Wl,--start-group",
+         "-Wl,--gc-sections", f"-Wl,-Map,{output}/{artifact}.map", "-Wl,--start-group",
          *static_libs, *sdl_flags, "-lm", "-lstdc++", "-Wl,--end-group", "-o", elf], "link")
-    romfs = OUT / "romfs"
+    romfs = output / "romfs"
     if romfs.exists():
         shutil.rmtree(romfs)
     romfs.mkdir()
     for dll in trimmed.glob("*.dll"):
         shutil.copy2(dll, romfs / dll.name)
     shutil.copy2(sdk / "icu/libnx/share/icu/77.1/icudt77l.dat", romfs / "icudt77l.dat")
-    shutil.copy2(project / "probe.ini", romfs / "probe.ini")
-    nacp = OUT / "terraria-fna-probe.nacp"
-    nro = OUT / "terraria-fna-probe.nro"
-    run([devkit / "tools/bin/nacptool", "--create", "Terraria FNA probe", "TerrariaOGC contributors", "0.1.0", nacp], "nacp")
+    shutil.copy2(project / config, romfs / config)
+    nacp = output / (artifact + ".nacp")
+    nro = output / (artifact + ".nro")
+    run([devkit / "tools/bin/nacptool", "--create", "TerrariaOGC" if game else "Terraria FNA probe", "Re-Logic / 505 / Engine Software / PPrism" if game else "TerrariaOGC contributors", "0.1.0", nacp], "nacp")
     run([devkit / "tools/bin/elf2nro", elf, nro, f"--nacp={nacp}", f"--romfsdir={romfs}"], "package")
     elf_header = elf.read_bytes()[:64]
     if elf_header[:5] != b"\x7fELF\x02" or struct.unpack_from("<H", elf_header, 18)[0] != 183:
@@ -165,25 +182,32 @@ def main():
         raise RuntimeError("Output has no NRO0 header")
     receipt = {"artifact": nro.name, "sha256": hashlib.sha256(nro.read_bytes()).hexdigest(),
                "bytes": nro.stat().st_size, "aot_modules": len(objects), "hardware_tested": False,
-               "terraria_game": False, "host_managed_checks": True,
+               "terraria_game": game, "assets_bundled": False, "gameplay_tested": False, "host_managed_checks": True,
                "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)),
                "managed_sdk": lock, "native_sdk": native_pin,
                "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-                                 for p in [Path(__file__), project / "Program.cs", project / "ManagedProbe.csproj",
-                                           project / "probe.ini", project / "native/main.c", project / "native/fna_imports.c",
-                                           ROOT / "platform/switch/framework/FNA.Switch.csproj"]},
+                                 for p in [Path(__file__), ROOT / "scripts/aot_layout.py", project_file, project / config,
+                                           native_host / "main.c", native_host / "fna_imports.c",
+                                           ROOT / "platform/switch/framework/FNA.Switch.csproj",
+                                           *sorted(project.glob("*.cs")),
+                                           *([project / "packages.lock.json"] if game else []),
+                                           *sorted((project / "native").glob("*.c")),
+                                           *([p for p in sorted((ROOT / "TerrariaOGC").rglob("*.cs"))
+                                              if "obj" not in p.parts and "bin" not in p.parts] if game else [])]},
                "submodule_revisions": subprocess.check_output(["git", "submodule", "status", "--recursive"], cwd=ROOT, text=True).splitlines(),
                "verification": {"arm64_elf": True, "nro_header": True, "trim_warnings_review_pending": True},
                "aot_dll_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(trimmed.glob("*.dll"))},
                "aot_object_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in objects}}
-    (OUT / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(f"Built {nro.relative_to(ROOT)}; SHA-256 {receipt['sha256']}; hardware testing pending.")
 
 
 if __name__ == "__main__":
     try:
-        main()
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--game", action="store_true", help="Build console-1.01 game instead of the diagnostic")
+        main(parser.parse_args().game)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"build-managed-probe: {error}", file=sys.stderr)
         sys.exit(1)

@@ -736,6 +736,7 @@ namespace Terraria
 
 		private void SpecialCheck()
 		{
+#if !SWITCH
 			try
 			{
 				RegistryKey CurrentUser = Registry.CurrentUser;
@@ -749,6 +750,7 @@ namespace Terraria
 			{
 				CollectorsEditionPC = false;
 			}
+#endif
 		}
 #endif
 
@@ -1197,11 +1199,19 @@ namespace Terraria
 					SoundNPCKilled[SoundIdx] = new SfxInstancePool(Content, "Sounds/NPC_Killed_" + (SoundIdx + 1), 3);
 				}
 			}
+#if SWITCH
+            catch (Exception error)
+            {
+                Console.Error.WriteLine("Audio/content loading failed: " + error);
+                throw;
+            }
+#else
 			catch
 			{
 				MusicVolume = 0f;
 				SoundVolume = 0f;
 			}
+#endif
 			_sheetTiles.LoadContent(Content);
 			_sheetSprites.LoadContent(Content);
 			WorldView.LoadContent(Content);
@@ -1544,6 +1554,9 @@ namespace Terraria
 
 		protected override void Update(GameTime GTime)
 		{
+#if SWITCH
+			SwitchPort.GuideDialogs.Update(IsActive);
+#endif
 			try
 			{
 				base.Update(GTime);
@@ -2230,6 +2243,9 @@ namespace Terraria
 #endif
 
 			SpriteBatch.End();
+#if SWITCH
+			SwitchPort.GuideDialogs.Draw();
+#endif
 		}
 
 		private static void UpdateInvasion()
