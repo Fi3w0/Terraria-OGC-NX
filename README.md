@@ -1,83 +1,215 @@
-> Switch port development: [build and testing](docs/switch-development.md),
-> [current status](docs/STATUS.md), and [agent instructions](AGENTS.md).
-> Switch diagnostics and an initial asset-free console-1.01 game NRO build; gameplay verification is unfinished.
+<div align="center">
 
-# TerrariaOGC: A modern port of 'Old-Gen' Console Terraria
-# **PLEASE SUPPORT THE OFFICIAL RELEASES OF TERRARIA**
+<img src="docs/media/port-logo.png" width="836" alt="Terraria OGC NX — by fi3w0">
 
-Revived and revamped, TerrariaOGC is a new way to play Terraria, specifically the 'Old-Gen' releases for the Xbox 360 and PS3 console versions that are long since outdated and partially unavailable to play anymore, along with the exclusive content that these versions come with.
+### Old-generation console Terraria, running natively on Switch homebrew.
 
-Alongside being decompiled from the original versions and ported away from console systems, TerrariaOGC also comes with new enhancements compared to the original versions in order to make your experience more enjoyable.
+[![Status](https://img.shields.io/badge/status-experimental-8571bd?style=flat-square)](docs/STATUS.md)
+[![Target](https://img.shields.io/badge/console-1.00_patched-7965aa?style=flat-square)](#the-port)
+[![Platform](https://img.shields.io/badge/platform-Horizon_ARM64-65518c?style=flat-square)](#running)
+[![License](https://img.shields.io/badge/license-upstream_terms_%2B_MIT-9a83c8?style=flat-square)](LICENSING.md)
 
-![Preview](https://i.imgur.com/XiBt7ky.png)
+[**Status**](#status) · [**Build**](#build) · [**Your game files**](#your-game-files) · [**Running**](#running) · [**Contribute**](CONTRIBUTING.md) · [**Credits**](NOTICE.md)
 
-* You will need to provide assets from the official 'Old-Gen' console releases in order to run TerrariaOGC.
+</div>
 
-* The official releases were found with the links below:
-  * [Xbox Marketplace (X360 Version)](https://marketplace.xbox.com/Product/Terraria-Xbox-360-Edition/66acd000-77fe-1000-9115-d8025841128f)
-  * [PlayStation Store (PS3 Version)](https://store.playstation.com/en-au/product/EP4040-NPEB01270_00-TERRARIA00000002)
-  * *These links no longer work as their storefronts have been decommissioned, so these links are here for archival reasons. Please still try and get either the physical or digital releases.*
-* You can also support the devs in today's age by buying the other releases or their merchandise from:
-  * [Terraria's Official Store](https://terraria.org/store)
+**Terraria OGC NX** is fi3w0's native Nintendo Switch homebrew port of
+[PPrism's TerrariaOGC](https://github.com/PPrism/TerrariaOGC): the actual early
+Xbox 360 / PlayStation 3 edition, including Ocram-era content. The Switch build
+currently targets **console 1.00 with title-update patches**.
 
-**TerrariaOGC is not intended to act as a free substitute for the official versions of Terraria**; This project was made with love and care for the source material and was created for purely educational purposes, and would not exist without the work of the marvelous people at Re-Logic, 505 Games, and Engine Software.
+**This is a fun project made by LLMs. I do not plan to maintain it or provide
+ongoing support.** Forks and experiments are welcome, with no promise of fixes,
+reviews or future releases.
 
-# Features:
-* You can run all released milestone versions of the game. Including: **1.00** (Console initial release), **1.01** (Console Improvement of PC 1.1.2), **1.03** (Console Improvement of PC 1.2.1.2) & **1.09** (Final 'Old-Gen' update / Console Improvement of PC 1.2.4.1).
-  * Versions 1.03 & 1.09 are to come later; See FAQ for details.
-* Added variable screen sizing and other user options.
-  * Included are some optional gameplay tweaks (Toggleable by the Settings.ini file).
-  * This also includes the re-implementation of some debug gameplay features (FPS Counter, 'Always active' GPS features)
-* Added an achievement system built off the original Xbox 360 & PS3 version.
-* Added the ability to backup worlds during gameplay.
-  * You can do this by saving the game in the pause menu.
-* You can transfer your saves from the original versions as long as the version matches. Once extracted, you can drop it in the SavedGames folder on your system!
-* Auxillary codebase is now built on a hybrid of FNA and MonoGame, with base networking provided by Lidgren.Network.
-  * Outside of making the game function, it means very little right now in terms of user experience, but hopefully this changes in the future.
-* If you were fortunate enough to buy the PC Collector's Edition of the game back when it was being sold and installed it on the system that you play TerrariaOGC on, new characters will be given some cabbage.
-* If provided the XNA framework (Made for the Xbox 360), the auxillary XNA.XDK dependency, and an Xbox 360 Development Kit, you should still be able to run the initial version's code without too much hassle provided you use the `USE_ORIGINAL_CODE` configuration symbol.
+Bring the files from **your own Xbox 360 copy of Terraria**. No game Content,
+music, fonts, retail executable, console keys or saves are supplied. Please
+[support the official Terraria releases](https://terraria.org/store).
 
-# How to Build (Windows):
-* See the instructions I have made for setting up on Windows [here](https://github.com/PPrism/TerrariaOGC/blob/main/WINBUILD.md).
-* There is not yet direct support for other platforms as you would need to modify the GamerServices, Net, and base functions to support a non-Windows setup. I likely won't do this myself.
-* For compilation, some configuration symbols are available upon building with Visual Studio, which you can see below.
+> [!WARNING]
+> **Experimental homebrew. Back up your SD card and saves before testing.**
+> Crashes, lost progress, corrupted files and boot problems are possible. This
+> software is provided without warranty; the authors do not promise that your
+> console or data cannot be damaged. Read [the risk notice](DISCLAIMER.md).
 
-## List of configuration symbols:
-* `USE_ORIGINAL_CODE`: *This requires an official Xbox 360 SDK setup.* If defined, the code should function on an official XDK setup. No additions are available if this is defined and only the initial version will be playable.
-* `VERSION_INITIAL`: Whether or not to build the first release of 'Old-Gen' Terraria for consoles. This is the closest equivalent to Version 1.1.2 for the PC version.
-* `VERSION_101`: Whether or not to build the 1.01 release of 'Old-Gen' Terraria for consoles. This is akin to Version 1.1.2 for the PC version, but with some new additions, some of which are from PC 1.2.
-* `VERSION_103`: Whether or not to build the 1.03 release of 'Old-Gen' Terraria for consoles. This is the closest equivalent to Version 1.2.1.2 for the PC version.
-* `VERSION_FINAL`: Whether or not to build the final release (1.09) of 'Old-Gen' Terraria for consoles. This is the closest equivalent to Version 1.2.4.1 for the PC version.
-* `IS_PATCHED`: Whether or not to enable the patches that improved a few things on the initial release of 'Old-Gen' Terraria for consoles. Some were not available to the PS3 version until the 1.01 release. Only applicable if `VERSION_INITIAL` is defined.
+## The port
 
-# Special Thanks
-* **Re-Logic**: They are first and foremost, since without these lot, I could not have experienced such an amazing and fun game, which in turn, makes Terraria a game I will definitely be enjoying in the years to come and as a result, it also made developing this project fun to work on as well.
-* **505 Games & Engine Software**: These lot developed the console ports of Terraria, of which I have spent **a lot** of hours playing. Without them, a lot of what made the console versions feel iconic and different in comparison to the PC version would not exist.
-* **The [FNA](https://fna-xna.github.io/) Community**: A major player that helped me kick-start this project, since software preservation is a real interest of mine and a project like FNA really piqued my interest due to the possibilities of XNA. The community has also been very helpful, both directly and indirectly, with any issues I had during development.
+| | |
+| --- | --- |
+| **The original console game** | TerrariaOGC's console 1.00 patched code and content layout, including Ocram. Later 1.03/1.09 content is outside this target. |
+| **Native Horizon execution** | ARM64 NRO, mono-nx full AOT, SDL2, FNA/FNA3D and FAudio over Mesa/EGL. |
+| **Switch Lite first** | Tested through HomeNX in application mode. Controller prompts and broader controller/lifecycle coverage still need work. |
+| **Your files stay yours** | Dedicated port directory on SD, separate from Nintendo's retail Terraria saves. Local content and builds are ignored by Git. |
 
-# Known Issues (for now):
-Most of these are purely visual, but there are some that are functional. Currently, I cannot locate the issue for most of these.
+The Windows projects and upstream dependency revisions remain the reference.
+Most Switch integration lives under `platform/switch/`, with small `SWITCH`
+conditional hooks in the game. This project is independent of Nintendo,
+Re-Logic, 505 Games, Engine Software and the TerrariaOGC author.
 
-* **Some light rendering may look odd in small instances (in other words, a few blocks), and this is mostly noticeable on 720p and 1080p.**
-  * This is due to me needing to adjust the lighting code by hand for larger resolutions, since it still uses the initial lighting engine. 
-* **The Wall of Flesh occasionally lacks mouth tracking and the wall itself can move with the player's Y-position at times.**
-  * Some testing shows that it spawns with varying X-velocity to start with, leading to the mouth's AI to skip targeting.
-* **Some flying enemies may spawn with increased velocity.**
-* **In some instances, liquid may be magically replicated by causing it to flow.**
-* **The HD glyphs may be inaccurate in some areas.**
+## Status
 
-# FAQ
-### Q: What to do if I have a suggestion/bug report/question for TerrariaOGC? 
-A: Feel free to make an issue or pull request, and I'll review it as soon as I can. If you need to contact me regarding something major for this project, you can do so with whatever contact I got on my GitHub profile or with Discord through the name: pprism.
+**Early hardware testing, not a finished release.** On 2 November 2026 the user
+confirmed title-screen execution, playing their own world, the added port logo
+and text credit, corrected NPC health bars, and character/world persistence
+after closing and reopening the game. These are user-reported smoke tests on
+one Switch Lite, not a general compatibility or data-safety guarantee.
 
-### Q: Why does the game start in Trial Mode?
-A: It's just a little thing to not promote piracy. I didn't make this project so it would be able to play the full game on the first run without any changes on your end. It can be changed, but you need to do this yourself.
+Still open:
 
-### Q: How do I change the username used?
-A: In the `Game` category of the Settings.ini file, change the value attached to the `Gamertag` key to whatever username you want.
+- Audio lag needs diagnosis.
+- Multiplayer is unsupported; Lidgren hits unavailable network-interface APIs.
+- World-generation/loading cancellation still includes unsupported `Thread.Abort` paths.
+- Save interruption/recovery, extended progression, physical button prompts and
+  sustained performance need further testing. **No stable-60-FPS claim.**
 
-### Q: How do I exit or enter full-screen mode?
-A: Press 'F' on the keyboard at any time following the Engine Software logo to go into full-screen. You can also start-up in full-screen by turning on the respective setting in the Settings.ini file.
+See [the dated evidence and artifact hashes](docs/STATUS.md) and the
+[pending edge-case matrix](docs/research/edge-cases.csv). No downloadable
+release is promised by this README; build locally with the pinned tools.
 
-### Q: Only the 1.1 releases are playable, how do I get the 1.2 content?
-A: 1.03 and 1.09 content will come in a later update to TerrariaOGC due to the updates being massive and more complex to recreate/decompile. Since I am currently the only person working on this, this will take a very long time, but I have already worked on stuff for those updates (some can be seen in the code already). If enough contributions are made through pull requests for 1.2 additions, I'll probably make a separate branch for it.
+## Build
+
+The supported build host is **Linux x86_64** with Python 3.12+, Git, GNU make,
+CMake and a C/C++ compiler. Content preparation also needs `ffmpeg` and
+`ffprobe`. Optional host GPU/storage checks need SDL2 development files and
+`pkg-config`; the GPU check also needs a working display.
+
+From a checkout of this repository:
+
+```sh
+make bootstrap-switch
+make game-deps
+make bootstrap-managed
+make check
+make check-managed
+make check-game
+make switch-game
+```
+
+SDKs are checksum-pinned and extracted into ignored `.tools/`; downloads are
+cached in `.cache/`. The scripts do not install system packages or modify a
+console. See [the development guide](docs/switch-development.md) for pins,
+requirements and failure diagnostics. The workflow has been used on the local
+development machine; a separate clean-machine test is still pending.
+
+Outputs: `build/switch-game/terraria-ogc.nro`, its `receipt.json`, and build
+logs. Default builds contain no game assets or launcher artwork and retain
+the upstream **trial-enabled default**. The license requires those defaults
+for distributions. Do not distribute your personal NRO containing a retail
+Terraria icon or any extracted game content.
+
+<details>
+<summary><b>Checks and project layout</b></summary>
+
+```sh
+make check-health-bars    # host GLES rendering of the real NPC health-bar path
+make check-storage-space # real native/managed bridge, controlled SD-space results
+```
+
+| Path | Purpose |
+| --- | --- |
+| `TerrariaOGC/` | Upstream game and compatibility sources |
+| `platform/switch/` | Switch projects, native hooks and toolchain locks |
+| `scripts/` | Bootstrap, build and local asset inspection/preparation |
+| `tests/`, `tools/` | Host regressions and XNB inspection |
+| `docs/STATUS.md` | What was actually built and tested |
+| `docs/research/` | Source audit and unresolved validation cases |
+
+</details>
+
+## Your game files
+
+Use an extracted **initial-release Xbox 360 LIVE/PIRS package** from your own
+copy. This parser supports a specific STFS layout; other layouts fail clearly.
+PC, modern Switch and unverified PS3 files are not substitutes. Console 1.01
+sprite sheets do not match this build's 1.00 coordinates.
+
+The [official TCCS 1.0 prerequisites](https://github.com/PPrism/TCCS/releases/tag/1.0)
+are also needed for replacement fonts/UI. Download and unpack them locally;
+never commit or redistribute them with this source.
+
+```sh
+mkdir -p .cache/asset-inspection
+
+# Inspect your extracted package and stage only its Content tree.
+python3 scripts/inspect_stfs.py /path/to/your/terraria.stfs \
+  --extract-content .cache/asset-inspection/raw \
+  --report .cache/asset-inspection/verified.json
+
+# Unpack the official Prerequisites.zip into a new local directory.
+python3 -m zipfile -e /path/to/Prerequisites.zip .cache/asset-inspection/prerequisites
+
+# Produces a NEW directory; leaves both inputs unchanged.
+python3 scripts/prepare_content.py \
+  .cache/asset-inspection/raw/Content \
+  .cache/asset-inspection/prerequisites/Content \
+  .cache/asset-inspection/prepared-v1
+```
+
+`make check-managed` must have built the inspector first. Preparation converts
+XMA2/xWMA audio, overlays the prerequisites and writes file hashes. Parser,
+conversion and audio-comparison limits are documented in the
+[content preparation section](docs/switch-development.md#preparing-content).
+It is not a general Xbox/PS3 converter or a license to share commercial files.
+
+## Running
+
+Use an already configured Atmosphère homebrew environment, **application
+mode/title takeover**, and your own prepared content. Album applet mode is
+not supported for the game. No firmware, forwarder or console modification
+instructions are included in the build process.
+
+Copy the built NRO, its matching receipt, and your locally prepared Content:
+
+```text
+sdmc:/switch/terraria-port/
+├── terraria-ogc.nro
+├── terraria-ogc.receipt.json    ← copy build/switch-game/receipt.json here
+└── game/
+    └── Content/               ← prepared-v1/Content, not the raw dump
+```
+
+Launch `terraria-ogc.nro` through HomeNX or hbmenu in application mode. The game
+creates local settings and uses:
+
+| Data | SD path |
+| --- | --- |
+| Settings | `switch/terraria-port/game/Settings.ini` |
+| Saves | `switch/terraria-port/game/saves/console-1.00-patched/` |
+| Character/world files | `Characters/Player1/` and `Worlds/Player1/` beneath that save root |
+| Log | `switch/terraria-port/game.log` |
+
+Use **Save & Quit**, wait for the title menu, then verify that the character and
+world reload. Keep independent backups. A successful save does not establish
+recovery from power loss or interrupted writes. After Hekate USB mass-storage
+transfers, verify copies, flush writes, unmount **all** Switch SD partitions
+and safely eject the USB device before leaving UMS.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Useful reports
+include the NRO hash/receipt, launch mode, exact versions, reproduction steps
+and a sanitized log. Never attach game assets, keys, saves or private dumps.
+Changes should preserve the old console edition and keep host/device evidence
+distinct. A [bug-report form](.github/ISSUE_TEMPLATE/bug_report.yml) is ready for
+a future GitHub repository; nothing here creates one automatically.
+
+## Licensing and credits
+
+- **Original Switch-port contributions by fi3w0:** [MIT](LICENSES/MIT-Switch.txt),
+  requiring preservation of the copyright and permission notice.
+- **TerrariaOGC and changes to its game code:** the inherited
+  [TerrariaOGC Usage & Source License](LICENSE.md), including noncommercial,
+  attribution, asset-free and trial-default distribution conditions.
+- **Supplied port logo:** [CC BY 4.0](docs/media/LICENSE.md), for rights held by
+  fi3w0; no rights to third-party characters, artwork or trademarks are implied.
+- **Dependencies:** their own licenses; see [NOTICE.md](NOTICE.md).
+
+The complete game is **not MIT-licensed or unrestricted open-source software**.
+Read [LICENSING.md](LICENSING.md) for scope and credit requirements and
+[DISCLAIMER.md](DISCLAIMER.md) for risk terms. The original game and
+TerrariaOGC are not fi3w0's work.
+
+<div align="center">
+<sub>Switch port by <a href="https://github.com/Fi3w0">fi3w0</a> · TerrariaOGC by <a href="https://github.com/PPrism/TerrariaOGC">PPrism</a><br>
+Terraria by Re-Logic · Console edition by 505 Games and Engine Software</sub>
+</div>

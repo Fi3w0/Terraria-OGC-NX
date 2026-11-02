@@ -156,7 +156,8 @@ an asset-free ARM64 NRO. Build logs retain compiler/analyzer/ILLink warnings.
 
 Outputs are `build/switch-game/terraria-ogc.nro`, `receipt.json`, native objects,
 RomFS metadata and logs. The user has reached the title screen and played a
-world on the Lite, but **save/load is failing**; see STATUS for dated artifacts
+world on the Lite and confirmed save persistence across a full game restart;
+see STATUS for dated artifacts
 and evidence. A generated NRO is not evidence of generic AOT completeness or
 save/world correctness.
 The host `--verify-managed` check avoids graphics and game initialization; it

@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible problem with the Switch port.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not upload game Content, keys, saves or private dumps. Use application mode and keep backups."
+  - type: input
+    id: artifact
+    attributes:
+      label: NRO SHA-256 or source commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Hardware and environment
+      description: Switch model, exact Horizon/Atmosphère/launcher versions, application mode, clocks and game settings.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and result
+      description: Numbered reproduction steps, expected result and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Relevant game.log excerpt, screenshot or timing measurements. Remove private information first.
+      render: text

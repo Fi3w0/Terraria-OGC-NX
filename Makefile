@@ -1,4 +1,4 @@
-.PHONY: bootstrap-switch bootstrap-managed switch-probe managed-probe game-deps check check-managed switch-game check-game check-health-bars check-storage-space
+.PHONY: bootstrap-switch bootstrap-managed switch-probe managed-probe game-deps check check-managed switch-game check-game check-health-bars check-storage-space check-repository
 
 DOTNET := .tools/dotnet/dotnet
 
@@ -46,3 +46,6 @@ check-health-bars:
 # Optional host check of the real native/managed SD-space bridge.
 check-storage-space:
 	python3 tests/check_storage_space.py
+
+check-repository:
+	python3 scripts/check_repository.py

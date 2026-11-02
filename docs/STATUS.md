@@ -1,13 +1,17 @@
 # Handoff status
 
-Updated: 2 November 2026. Branch: `switch/bootstrap`.
+Updated: 2 November 2026. Local branch: `switch/repository-preparation`.
 
 ## Current state: port branding, health bars and save investigation
 
 The current target is **console 1.00 patched**, not the historical 1.01
-integration build described below. The user can enter and play their own world
-through Play Game, but reports that both character and world are missing after
-in-game Save & Quit. This is not a successful save/load milestone.
+integration build described below. The user confirmed that character/world
+data persist after leaving the world and fully closing and reopening the
+game with the direct-SD-query build (`cded1f56…942e0e`). This is a user-reported
+save/load smoke test, not interruption-recovery or long-term save verification.
+The earlier failure and diagnosis are retained below. Temporary `[DEBUG-save]`
+instrumentation is now removed from the local source; the tested device NRO
+has not been replaced during repository preparation.
 
 An authorized read-only UMS capture of the `60d65b2` build (NRO
 `25be07c6619c2db9c1704107404d5cb7b8d915740ce782275d7ba06e890af76c`)
@@ -34,15 +38,16 @@ and its linker flag are removed. `make check-storage-space` loads that pinned
 DLL and exercises the real bridge with controlled available/full/error
 filesystem results: 12 GiB, zero, and IOException respectively. Logs:
 `.cache/save-space-red.log` and `.cache/storage-space-check.log`.
-Save/load hardware verification is still pending. Remove the temporary
-`[DEBUG-save]` lines once the device test confirms the result.
+The user subsequently confirmed persistence across a full game restart.
+The temporary `[DEBUG-save]` lines have been removed from the local source.
 
 The user supplied 836×408 (4×) and 627×306 (3×) PNG variants of their port
 logo. The 4× variant is used at native size, centered on black, in a separate
 splash **after** Engine Software. The original splashes are unchanged.
 `--splash-logo PATH` packages the optional artwork as `romfs:/port-logo.png`;
 default builds have no artwork. The title screen separately displays
-`Switch port - Made by fi3w0`. Neither supplied PNG is in Git.
+`Switch port - Made by fi3w0`. The user later authorized the 4× PNG for the
+README; it is now the sole tracked image at `docs/media/port-logo.png`.
 
 The reported gray/empty NPC health bars reproduced on the host using the
 actual `NPC.DrawInfo`, the game's rectangle helpers and the actual white-texel
@@ -83,16 +88,43 @@ Its NRO is 205,181,684 bytes, SHA-256
 `cded1f56d20d2e313551022f013f90c53e40762a7a6579f3e6bcb134fb942e0e`.
 All receipt source hashes match the working source. The ELF contains the
 managed-to-native trampoline and the real `terraria_get_sd_free_space` symbol,
-with no obsolete System.Native space wrapper. Save verification is pending.
+with no obsolete System.Native space wrapper. The later user report confirms
+save persistence across closing and reopening the game.
 That artifact and its receipt were copied under the user's approved transfer,
 both verified after remounting, and the SD was unmounted and safely ejected.
-The user has been asked to verify character/world listing and reload after
-Save & Quit. Commit `5587068` matches all deployed receipt source hashes.
+Commit `5587068` matches all deployed receipt source hashes.
 
-Next: complete save/load hardware verification, capture the resulting save
-files/log if needed, and remove the targeted save diagnostics once confirmed.
-Unsupported `Thread.Abort` cancellation paths and audio lag
-remain open. Historical integration notes below retain their original scope.
+Next: extend save/reload and interruption-recovery testing. Unsupported
+`Thread.Abort` cancellation paths and audio lag remain open. Historical
+integration notes below retain their original scope.
+
+## Local repository presentation and licensing
+
+The user requested local GitHub-style preparation, explicitly without
+publishing. The README follows Fi3w0/TideWM's centered-logo/quick-link style,
+with current Switch instructions and evidence limits. Added scoped MIT terms
+for original port contributions, a CC BY 4.0 notice for original rights in the
+supplied logo, credits, risk terms, contribution instructions and issue/PR
+templates. Upstream `LICENSE.md` remains byte-identical to the pinned baseline;
+the complete game is not relabeled MIT or unrestricted open source.
+
+Game files, saves, keys, archives and build outputs are ignored. The inherited
+retail-style Windows icon is untracked but retained locally; Windows uses a
+default icon when it is absent. Upstream history still contains the icon and
+was deliberately not rewritten. `make check-repository` audits the current
+index; `--history` separately flags that legacy material. See
+`docs/repository-preparation.md` before any future publication. The upstream
+remote is fetchable with its push URL disabled, and no new origin, GitHub
+repository, push, release or console update was created.
+
+Verification on this branch (host only): `make check`, `make check-storage-space`
+and `make check-repository` pass; `scripts/check_repository.py --history` fails
+as expected on the legacy upstream icon/PNG. A default asset-free build of the
+same source (`make switch-game`, log `.cache/build-asset-free-repo.log`) produced
+`build/switch-game/terraria-ogc.nro`, 205,133,672 bytes, SHA-256
+`c8058fb3617458cab8b06f2866c5bdddfa4a02854d40d9fb370bb9c1154073ac`, with no icon,
+splash logo or assets; all 206 receipt source hashes match the commit. It has
+not been run on hardware. The device still holds the tested `cded1f56…` build.
 
 ## Completed milestones
 

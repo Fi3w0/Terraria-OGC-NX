@@ -15,7 +15,7 @@
 	<DebugType>pdbonly</DebugType>
 	<PackageIcon>TerrariaOGC.png</PackageIcon>
 	<BaseOutputPath>bin\</BaseOutputPath>
-	<ApplicationIcon>TerrariaOGC.ico</ApplicationIcon>
+	<ApplicationIcon Condition="Exists('TerrariaOGC.ico')">TerrariaOGC.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
 	<Optimize>False</Optimize>
@@ -67,7 +67,7 @@
 	<None Remove="Terraria\Projectile.cs.bak" />
   </ItemGroup>
   <ItemGroup>
-	<Content Include="TerrariaOGC.ico" />
+	<Content Include="TerrariaOGC.ico" Condition="Exists('TerrariaOGC.ico')" />
   </ItemGroup>
   <ItemGroup>
 	<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

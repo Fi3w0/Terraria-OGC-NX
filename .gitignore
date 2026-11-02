@@ -99,16 +99,40 @@ converted/
 *.ogg
 *.mp3
 *.png
+*.PNG
 *.jpg
 *.jpeg
 *.bmp
 *.dds
 *.tga
+*.ico
+*.gif
+*.webp
+*.svg
+*.mp4
+*.webm
+*.flac
+*.m4a
+*.xwb
+*.xsb
+*.xgs
+*.xma
+*.xwma
+*.fnt
+*.ttf
+*.otf
+*.xpr
+*.bnk
+*.bank
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
+*.xz
 
-!TerrariaOGC/TerrariaOGC.ico
-!TerrariaOGC/TerrariaOGC.png
-!TerrariaOGC/**/TerrariaOGC.ico
-!TerrariaOGC/**/TerrariaOGC.png
+# User-authorized project branding; never a blanket image/content exception.
+!/docs/media/port-logo.png
 
 *.iso
 *.xex
@@ -117,11 +141,31 @@ converted/
 *.live
 *.con
 *.pirs
+*.nsp
+*.xci
+*.nca
 *.god
 *.zar
 *.pak
 *.arc
 *.bin
+
+# User saves, console material and local configuration.
+[Ss]aves/
+[Ss]avedGames/
+*.plr
+*.wld
+*.dat
+*.keys
+*.key
+*.pem
+*.pfx
+*.p12
+*.tik
+*.cert
+Settings.ini
+.env
+.env.*
 
 *.bak
 *.tmp
