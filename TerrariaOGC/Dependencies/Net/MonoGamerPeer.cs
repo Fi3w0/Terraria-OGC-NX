@@ -355,6 +355,14 @@ namespace Microsoft.Xna.Framework.Net
 
         private void MGServer_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
+#if SWITCH
+            // This runs on a thread-pool thread, where an exception terminates the
+            // process. Report why the peer stopped; skip shutdown if it never started.
+            if (e.Error != null)
+                Console.Error.WriteLine("Network peer stopped: " + e.Error);
+            if (peer == null)
+                return;
+#endif
 
             if (online && this.availableSession == null)
             {

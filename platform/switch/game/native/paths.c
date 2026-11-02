@@ -2,7 +2,9 @@
 #include <SDL2/SDL.h>
 #include <errno.h>
 #include <string.h>
+#include <stdint.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 
 extern int terraria_show_keyboard(const char *, const char *, const char *, int,
                                   char *, unsigned int, unsigned int *);
@@ -35,4 +37,29 @@ char *__wrap_SDL_GetPrefPath(const char *org, const char *app)
      * fsdev resolves a prefix-less '/' path on the cwd device (sdmc, set by the
      * host's chdir), so this names the same directory as the mkdir calls above. */
     return SDL_strdup("/switch/terraria-port/game/saves/console-1.00-patched/");
+}
+
+/* Layout of .NET's Interop.Sys.MountPointInformation (pal_mount.h). */
+typedef struct {
+    uint64_t AvailableFreeSpace;
+    uint64_t TotalFreeSpace;
+    uint64_t TotalSize;
+} MountPointInformation;
+
+/* mono-nx links the WASI pal_mount, whose GetSpaceInfoForMountPoint always
+ * fails, so DriveInfo cannot report free space and the game refuses to save.
+ * libnx implements statvfs for fsdev devices (sdmc via the cwd device). */
+int32_t __wrap_SystemNative_GetSpaceInfoForMountPoint(const char *name, MountPointInformation *mpi)
+{
+    struct statvfs stats;
+    if (!name || !mpi) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (statvfs(name, &stats) != 0)
+        return -1;
+    mpi->AvailableFreeSpace = (uint64_t)stats.f_bavail * stats.f_frsize;
+    mpi->TotalFreeSpace = (uint64_t)stats.f_bfree * stats.f_frsize;
+    mpi->TotalSize = (uint64_t)stats.f_blocks * stats.f_frsize;
+    return 0;
 }

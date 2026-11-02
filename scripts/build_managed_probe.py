@@ -99,12 +99,20 @@ def main(game=False, icon=None):
          "--feature", "System.Resources.UseSystemResourceKeys", "true", "--trim-mode", "link",
          "-a", managed / assembly, *(["all"] if game else []), "-a", managed / "FNA.dll", "all", "-out", trimmed], "trim")
     cross = mono / "artifacts/bin/mono/linux.x64.Debug/cross/linux-x64/libnx-arm64/mono-aot-cross"
+    # The Debug mono-aot-cross leaves each module's assembler source in its temp
+    # directory (formerly ~12 GiB of /tmp across builds); keep it in build/ instead.
+    aot_temp = output / "aot-temp"
     for module in sorted(trimmed.glob("*.dll")):
+        if aot_temp.exists():
+            shutil.rmtree(aot_temp)
+        aot_temp.mkdir()
         # Full AOT reserves fixed trampoline pools per image. The game exhausted the
         # default 4096 specific trampolines in CoreLib on device ("Ran out of
         # trampolines of type 0"); RGCTX/IMT pools are raised with it.
         run([cross, "--path=" + str(trimmed), "--aot=full,static,direct-icalls,tool-prefix=aarch64-none-elf-,"
-             "ntrampolines=16384,nrgctx-trampolines=16384,nimt-trampolines=2048", module], "aot-" + module.stem)
+             f"temp-path={aot_temp},ntrampolines=16384,nrgctx-trampolines=16384,nimt-trampolines=2048", module],
+            "aot-" + module.stem)
+    shutil.rmtree(aot_temp, ignore_errors=True)
 
     generated = output / "generated"
     generated.mkdir(exist_ok=True)
@@ -163,7 +171,8 @@ def main(game=False, icon=None):
     sdl_flags = [relocate_flag(f, devkit) for f in shlex.split(subprocess.check_output([devkit / "portlibs/switch/bin/sdl2-config", "--libs"], text=True))]
     elf = output / (artifact + ".elf")
     run([devkit / "devkitA64/bin/aarch64-none-elf-g++", *arch, f"-specs={devkit}/libnx/switch.specs",
-         *(["-Wl,--wrap=SDL_GetBasePath", "-Wl,--wrap=SDL_GetPrefPath"] if game else []),
+         *(["-Wl,--wrap=SDL_GetBasePath", "-Wl,--wrap=SDL_GetPrefPath",
+           "-Wl,--wrap=SystemNative_GetSpaceInfoForMountPoint"] if game else []),
          *native_objects, *objects, "-Wl,--wrap=dlshim_loadLibrary", "-Wl,--wrap=dlshim_getSymbol",
          "-Wl,--gc-sections", f"-Wl,-Map,{output}/{artifact}.map", "-Wl,--start-group",
          *static_libs, *sdl_flags, "-lm", "-lstdc++", "-Wl,--end-group", "-o", elf], "link")

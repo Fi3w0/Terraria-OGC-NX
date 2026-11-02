@@ -249,6 +249,24 @@ User-reported problems and outcomes:
   would report their own type number. The mono-nx rel-3 runtime/cross
   compiler is a Debug build (`linux.x64.Debug`), so CoreLib `Debug.Assert`s
   are live and terminate the process.
+- **Run 5: "not enough memory" after character creation, then fatal on
+  entering the world.** No save files were written. mono-nx links .NET's WASI
+  `pal_mount`, whose `SystemNative_GetSpaceInfoForMountPoint` (disassembled)
+  always returns -1, so `DriveInfo` free space fails and the game refuses to
+  save. The game host now `--wrap`s it with libnx `statvfs` (upstream
+  `fsdev_statvfs` reports fsFsGetFree/TotalSpace in bytes); the ELF contains
+  only the wrapper. The fatal was a `NullReferenceException` in
+  `MonoGamerPeer.MGServer_RunWorkerCompleted` on a thread-pool thread. The
+  `Task`-based `BeginCreate` now really starts the Lidgren peer worker, it
+  evidently failed (likely in `NetServer` creation/start), and completion then
+  dereferenced the null `peer`. On Switch that handler logs `e.Error` and
+  returns when `peer` is null. Networking/multiplayer remain unsupported
+  pending that logged cause. Both need device verification.
+- **Build host**: Debug `mono-aot-cross` left each module's assembler source
+  in `/tmp` (718 files, 12 GiB on a 16 GiB tmpfs), until builds failed with
+  `Disk quota exceeded`. The AOT step now uses `temp-path=build/switch-game/aot-temp`,
+  cleared per module. The existing `/tmp/mono_aot_*` files are left for
+  the user to remove.
 - **Audio "lags kinda".** Not yet diagnosed; needs a description and a log
   from the corrected build.
 
