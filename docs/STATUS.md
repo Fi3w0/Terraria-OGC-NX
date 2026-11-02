@@ -2,92 +2,105 @@
 
 Updated: 2 November 2026. Branch: `switch/bootstrap`.
 
-## Completed milestone
+## Completed milestones
 
-Repository initialized from TerrariaOGC with upstream history preserved and a
-local Switch development branch. Root `AGENTS.md` contains the project scope,
-research-first working rules, automation/permissions/verification boundaries,
-configured-user-only commit policy, and handoff requirements. `AGENT.md` and
-`agent.md` are symlinks to that single ruleset.
+Upstream TerrariaOGC history and dependency pins are preserved. The source audit
+and 99 pending edge cases are under `docs/research/`; historical absolute paths
+are not build dependencies. Root `AGENTS.md` contains the working rules;
+`AGENT.md` and `agent.md` link to it. Initial gameplay targets console 1.01
+(`VERSION_101`), including Ocram, rather than modern PC Terraria.
 
-The source audit and 99 pending edge cases are available under `docs/research/`.
-The audit's absolute paths and environment observations describe 25 October,
-not current build dependencies. The portable source-inventory script is now
-`scripts/audit_sources.py` and defaults to this repository.
+Two asset-free Switch diagnostics now cross-compile:
 
-A native asset-free **SDL2 platform probe** is implemented and cross-compiled.
-It checks raw and SDL-mapped input, accelerated renderer initialization,
-generated colors and stick/button/trigger indicators, application-mode gating,
-SD logging, error reporting, and event-loop exit paths. The actual hardware
-behavior of all those paths remains unverified.
+- Native SDL2 platform/input probe: `make switch-probe` produces
+  `build/switch-probe/terraria-platform-probe.nro`.
+- C#/FNA generated-texture/audio probe: `make managed-probe` builds static
+  FNA3D/FAudio, trims with FNA rooted, full-AOT compiles 35 modules and packages
+  `build/managed-probe/terraria-fna-probe.nro` (129,750,480 bytes in this build).
+  It uses mono-nx rel-3, not an emulator or Linux ARM64 executable.
+
+Each artifact's adjacent `receipt.json` records its current SHA-256, source
+revision/hashes, SDK provenance, Git state and explicit verification limits.
+Use the receipt matching the tested NRO; AOT output is not claimed to be
+byte-identical between builds. Logs and artifacts remain ignored. The actual
+Terraria game has not been ported or built for Switch; upstream Windows game
+projects remain unchanged.
 
 ## Verification evidence
 
-- `make bootstrap-switch`: passed. Official manifest/layer hashes checked;
-  local SDK extracted without root or a Docker daemon. Repeat invocation
-  uses its matching receipt.
-- `make check`: six host regressions pass. Cases cover already-relocated SDL
-  flags, similarly named SDK directories, archive component filtering,
-  traversal, symlink escape, and checksum failure. Whitespace check passes.
-- `make switch-probe`: compiles with `-Wall -Wextra -Werror`, links and packages;
-  output ARM64 ELF and NRO0 headers verified.
-- `make game-deps`: passed; all nested submodules fetched at upstream pins.
-- `python3 scripts/audit_sources.py`: passed; same 192 C# files and 184,915
-  lines as the original audit; Ocram AI anchor found.
-- Artifact: `build/switch-probe/terraria-platform-probe.nro`.
-  Its generated `receipt.json` records binary size/SHA-256, exact source hashes
-  and whether the tree
-  was clean at build time; use the latest receipt for subsequent builds.
-- Compiler: devkitA64 GCC 15.2.0; SDL2 2.28.5. SDK image date: 20260219;
+- `make bootstrap-switch` and `make bootstrap-managed`: passed, verified pins,
+  local SDK extraction without root, Docker daemon or host configuration edits.
+- Native SDK: devkitA64 GCC 15.2.0, SDL2 2.28.5, official image 20260219;
   immutable manifest in `platform/switch/toolchain.lock.json`.
-- No emulator or Switch execution. No audio/FNA/C#/Mono/AOT/gameplay testing.
-  No FPS measurements. All imported game edge cases remain pending.
+- Managed SDK: .NET 9.0.102, mono-nx rel-3 source
+  `fec057748af9121d5cf363e772e817908d57c191`; download hashes in
+  `platform/switch/managed-toolchain.lock.json`.
+- `make game-deps`: pinned upstream dependencies and nested bindings initialized.
+  The mono-nx test-runner submodule is deliberately unnecessary/uninitialized.
+- `make check`: 17 host regressions pass, covering download checksums, path
+  relocation, safe extraction, STFS hashes/paths/staging and import exports.
+- `make check-managed`: managed compilation, FNA math/shader-resource checks and
+  six synthetic XNB boundary/malformed-input checks pass.
+- Both NRO builds: compiler, linker and packager succeed; ARM64 ELF and NRO0
+  headers checked. All 35 managed modules complete full-AOT compilation.
+- Upstream compiler/analyzer and ILLink reflection warnings are retained in
+  build logs. Reflection/content-reader trimming and generic AOT completeness
+  remain open runtime risks; successful compilation is not proof of them.
+- No Switch/emulator execution, GPU/audio playback validation, game execution,
+  or FPS measurements. All imported gameplay edge cases remain pending.
 
-The initial bootstrap stopped on a container package-manager whiteout; the
-extractor now excludes that unneeded component. The first compile exposed
-mixed relocated/hardcoded SDL configuration paths; a focused regression now
-guards against double-prefixing the SDK path. Neither problem was hidden or
-worked around by changing host `/opt` paths.
+The native probe's earlier bootstrap whiteout and relocated SDL-path failures
+were fixed with focused regressions, without modifying host `/opt` paths.
 
-## User-supplied asset archive inspection
+## User-supplied asset inspection
 
-A user-supplied `TRRIA-XBLA.rar` was inspected locally on 2 November. `7z t`
-passes. It contains a LIVE/STFS package whose header identifies Terraria and
-title ID `5841128F`. Read-only listing found 291 files, including 234 under
-Content. Sampled sprite/tile/font XNB headers have lengths matching their
-listed sizes. The layout appears to be the initial release; console 1.01
-compatibility has not been established.
+Original file: `/home/fiw/Downloads/TRRIA-XBLA.rar`, untouched, SHA-256
+`69f806df85d8aea02a1e1b8176b720f65f5f4eb6818ee84e23c80e7a40446bf8`.
+`7z t` passes. Its LIVE/STFS package identifies Terraria/title ID `5841128F`;
+package SHA-256 is
+`6d6f12017cc1133e4652a60df0f3cae5769f2941240a027079c60715ca30b0c7`.
+The header's packed version value 3 does not establish marketing version 1.01.
+The layout appears initial-release; version matching remains unverified.
 
-This is useful source material, not ready-to-load TerrariaOGC content.
-`Content/UI/XBController.xnb`, the converted achievement directory and external
-music directory are absent from the listing; the converter's supplemental
-prerequisites and version-specific transformations still need verification.
-Do not ask for another download before that investigation. The original
-archive was not modified and no contained executable was run. Full STFS
-signature/hash-tree integrity and game loading were not tested. Private
-inspection data is in ignored `.cache/asset-inspection/`; no game files were
-added to Git.
+`scripts/inspect_stfs.py` verifies all 8,466 data-block hashes, their hash-table
+hierarchy and 291 file chains. Publisher RSA signature authenticity is not
+checked. Only 234 unconverted Content files were staged under ignored
+`.cache/asset-inspection/raw/Content`; no game executable was run or staged.
+See `docs/switch-development.md` for reproducible commands and parser limits.
 
-## Remaining work and constraints
+`tools/asset-inspect` uses the pinned FNA LZX decoder. All 230 supplied XNBs
+passed bounded decompression and reader/texture metadata inspection: 115
+Texture2DReader, 103 SoundEffectReader and 12 SpriteFontReader roots. Results
+are in ignored `.cache/asset-inspection/xnb-all.jsonl`. This does not establish
+GPU format support, sound playback or complete object loading.
 
-1. Build a generated-texture C#/FNA sample with pinned mono-nx and native
-   FNA3D/FAudio integration. The current C probe does not prove that route.
-2. Inspect and integrate the already-initialized pinned game dependencies.
-   Keep Switch project changes separate from the Windows build and avoid
-   changing gameplay merely to satisfy a compiler.
-3. Establish full AOT and reflection/content-reader preservation early. Compare
-   terrabuilder-nx recipes, version/ABI constraints, runtime fixes and reuse
-   terms; do not depend on its private engineering cache or copy it blindly.
-4. Verify version and conversion requirements for the supplied Xbox 360
-   archive before requesting additional inputs. A complete, converted
-   console-1.01 Content folder is not yet available. PS3 conversion is not
-   verified.
-5. Have the user test device milestones with exact Horizon/Atmosphère versions,
-   NRO hash and logs. The approximate earlier version string is insufficient.
-6. Preserve trial-default and asset-free game packaging per upstream license.
-   HOME forwarder and any installable package follow a working game NRO.
+The sprite atlas is 4096×4096 RGBA; the tile atlas is 3900×3384 DXT5. Raw font
+roots are SpriteFont objects rather than the texture roots required by the
+replacement-font loader. Prepared `Content/UI/XBController.xnb`,
+`Content/Achievements` and `Content/ExtMusic` are absent. Converter supplemental
+inputs and version-specific transformations still need verification. No
+converted game-ready Content folder is available. Do not ask for another
+archive before resolving those requirements. No commercial assets are in Git.
 
-No full Terraria port, final-console-version support, or stable 60 FPS is
-claimed. Local edits, project-local downloads/builds/checks and commits are
-authorized. Pushing/publishing, system changes or installing/modifying console
-software require separate authorization. No such actions have occurred.
+## Next concrete steps
+
+1. Have the user manually test the C#/FNA probe on the Lite in application mode,
+   recording exact Horizon/Atmosphère versions, NRO receipt and managed log.
+   Check RGB rendering, sticks, generated tone, Plus exit, HOME/sleep/resume and
+   relaunch. The earlier approximate version string is insufficient.
+2. Review ILLink warnings and test reflection/generic readers before treating
+   the sample as a proven runtime. Runtime problems should be diagnosed against
+   the pinned APIs and logs, not addressed with fabricated imports/stubs.
+3. Integrate the actual game's platform surface while preserving Windows
+   behavior: entry point, Windows Forms/platform services, input prompts,
+   writable save paths, background workers and content loading. Inspect source
+   and relevant audit rows before each adaptation.
+4. Resolve converter supplemental assets and console-1.01 revision matching;
+   validate prepared assets without modifying the source archive. PS3 input
+   and later console revisions remain separate unverified work.
+5. Preserve upstream trial-default and asset-free packaging. HOME forwarders
+   follow a working game NRO. No stable-60-FPS claim without Lite measurements.
+
+Local edits, repository-local downloads/builds/checks and configured-user-only
+commits are authorized. No pushing, publishing, system changes or console
+installation occurred. Device modifications require separate authorization.

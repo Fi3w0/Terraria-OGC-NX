@@ -1,6 +1,6 @@
 > Switch port development: [build and testing](docs/switch-development.md),
 > [current status](docs/STATUS.md), and [agent instructions](AGENTS.md).
-> The current Switch artifact is an asset-free platform diagnostic; the game port is unfinished.
+> Asset-free SDL2 and full-AOT C#/FNA diagnostics build for Switch; the game port is unfinished.
 
 # TerrariaOGC: A modern port of 'Old-Gen' Console Terraria
 # **PLEASE SUPPORT THE OFFICIAL RELEASES OF TERRARIA**

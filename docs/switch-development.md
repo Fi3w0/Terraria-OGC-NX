@@ -1,9 +1,9 @@
 # Switch development
 
 This branch targets the actual Ocram-era console edition through TerrariaOGC.
-The initial game target is console 1.01. At this stage the executable is a
-**native platform diagnostic**, not Terraria. It does not run C#, FNA, game
-logic, audio, or commercial content. Compilation is verified locally;
+The initial game target is console 1.01. Two asset-free diagnostics now build:
+a native SDL2 probe and a full-AOT C#/FNA probe. Neither contains Terraria game
+logic or commercial content. Compilation and selected host checks pass;
 device operation is not yet verified.
 
 ## Build the diagnostic on Linux x86_64
@@ -82,31 +82,101 @@ outside Git. Do not mark an edge-case row passed merely because the screen is
 visible. A C/SDL2 test does not exercise FNA's chosen graphics profile, Mono's
 allocator/threads, AOT reflection, audio, or game performance.
 
-## Assets and next development stage
+## Build the C#/FNA diagnostic
 
-**Real gameplay requires version-matched console assets.** No assets are
-needed for this diagnostic or a generated-texture FNA experiment. The expected
-first gameplay input is a verified, converted Xbox 360 console 1.01 Content
-folder extracted from an owned copy. The original PC or Nintendo retail Switch
-Content folder is not a substitute. PS3 conversion remains a separate research
-task. Do not download or bundle commercial assets, and never run conversion
-over the only source copy.
-
-For the actual game dependencies, retain the upstream pins:
+On Linux x86_64, also provide CMake, a host C/C++ compiler and unzip support
+through Python's standard library. Keep both SDKs local:
 
 ```sh
+make bootstrap-switch
 make game-deps
+make bootstrap-managed
+make check
+make check-managed
+make managed-probe
 ```
 
-This initializes nested submodules; it does not advance them to latest. Before
-integrating FNA, verify the pinned managed bindings, FNA3D/FAudio versions and
-native imports. Keep the upstream Windows build as the reference. The next
-milestone is an asset-free **C#/FNA** sample using a compatible mono-nx SDK and
-its full-AOT path, then asset preflight and a minimal console-1.01 game build.
+The managed lock file pins .NET SDK 9.0.102 and mono-nx rel-3, including published
+SDK checksums and the matching mono-nx source commit. The bootstrap verifies
+those checksums before extraction. The mono-nx source is a Git submodule;
+`make bootstrap-managed` initializes only that checkout, not its unrelated
+runtime/test dependency trees. No global .NET or `/mono` installation is used.
 
-Consult `docs/STATUS.md` for observed evidence and the source audit for the
-larger implementation risks. Continue to honor upstream `LICENSE.md`, including
-asset-free, trial-default game distributions and attribution.
+The builder compiles the pinned FNA sources and the generated-texture sample,
+then static SDL2/FNA3D/FAudio. It trims the runtime with FNA explicitly rooted,
+full-AOT compiles all 35 resulting assemblies for Horizon ARM64, registers their
+actual module symbols, links mono-nx, and packages matching metadata, ICU data
+and configuration in RomFS. Native import tables come from exported functions
+in the target archives; missing functions are not fabricated. The original
+Windows projects are unchanged.
+
+Outputs:
+
+- `build/managed-probe/terraria-fna-probe.nro`: approximately 124 MiB.
+- `build/managed-probe/receipt.json`: artifact hash, SDK pins, source revisions,
+  source/DLL/AOT-object hashes, Git state and verification limits.
+- `build/managed-probe/logs/`: separate build, trim, AOT and link logs.
+
+Host checks exercise FNA vector math and the embedded SpriteEffect resource.
+They do not initialize graphics/audio. Upstream compiler/analyzer warnings and
+ILLink reflection warnings remain visible in build logs; trim completeness
+and generic content-reader paths still need review and execution tests.
+Compilation of every AOT module does not establish those runtime properties.
+AOT output is not claimed to be byte-identical between builds: use the receipt
+for the particular NRO tested.
+
+For a manual hardware check, launch this NRO through hbmenu in application
+mode. It should show RGB patches, a moving white marker, and two stick
+indicators. The XNA A action plays a generated 440 Hz tone; SDL's physical
+mapping must be checked (normally the lower Switch B button). Plus exits.
+Check both sticks, audio, HOME/sleep/resume and another launch after exit.
+Logging uses `sdmc:/switch/terraria-port/managed-probe.log`; retain that log,
+the receipt, exact firmware versions and observations outside Git. Early
+RomFS/SD/configuration errors have a console error page. The pinned runtime's
+process-exit workaround is retained in `probe.ini`. No application has been
+installed or run on a console by this build.
+
+## Asset inspection and next stage
+
+**Real gameplay requires version-matched console assets.** Neither probe needs
+them. The expected first gameplay input is a verified, converted Xbox 360
+console 1.01 Content folder. PC or Nintendo retail Switch Content is not a
+substitute; PS3 conversion remains unverified. Never convert over the only
+source copy. Keep commercial content and private inspection reports out of Git.
+
+The supplied RAR passed archive checks. Its LIVE/STFS package was inspected
+without running any contained executable. The local inspector verifies all
+supported hash tables, data blocks and file chains before optionally staging
+only `Content/`. It supports single-backing-table LIVE/PIRS packages up to
+28,900 data blocks and rejects other layouts. SHA-1 consistency does not verify
+the publisher's RSA signature or prove a specific game revision.
+
+For an already extracted STFS package (the RAR itself is not the input):
+
+```sh
+python3 scripts/inspect_stfs.py .cache/asset-inspection/terraria-xbla.stfs --extract-content .cache/asset-inspection/raw --report .cache/asset-inspection/verified.json
+.tools/dotnet/dotnet build tools/asset-inspect/XnbInspect.csproj -c Release
+.tools/dotnet/dotnet tools/asset-inspect/bin/Release/net9.0/XnbInspect.dll .cache/asset-inspection/raw/Content/Fonts/big.xnb
+```
+
+The supplied package passed 8,466 data-block hashes and 291 file-chain checks;
+234 unconverted Content files were staged locally. All 230 XNB files passed
+bounded decompression and reader/texture-metadata checks using the pinned FNA
+LZX decoder: 115 texture, 103 sound and 12 sprite-font roots. This does not test
+GPU upload, playback or complete content-object loading.
+
+The font roots are SpriteFont objects, whereas TerrariaOGC's replacement-font
+loader expects prepared texture inputs. The package also lacks prepared
+`Content/UI/XBController.xnb`, `Content/Achievements` and `Content/ExtMusic`.
+The converter's supplemental inputs and version-specific transformations
+remain unresolved; the source package's console-1.01 compatibility is not
+established. Do not request another download before checking those requirements.
+
+The next milestone is physical execution of the full-AOT FNA sample, followed
+by the actual game's platform adaptations and validated asset preparation.
+Consult `docs/STATUS.md` for current evidence and the source audit for remaining
+risks. Honor upstream `LICENSE.md`, including asset-free, trial-default game
+distributions and attribution.
 
 ## Reference provenance
 

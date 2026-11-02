@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>FNA</AssemblyName>
+    <RootNamespace>Microsoft.Xna.Framework</RootNamespace>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>9</LangVersion>
+    <FnaRoot>$(MSBuildThisFileDirectory)../../../external/FNA</FnaRoot>
+  </PropertyGroup>
+  <!-- At the pinned revision this is the same source set as FNA.Core.csproj.
+       Keep platform build settings separate from the upstream Windows project. -->
+  <ItemGroup>
+    <Compile Include="$(FnaRoot)/src/**/*.cs" />
+    <Compile Include="$(FnaRoot)/lib/SDL2-CS/src/SDL2.cs" />
+    <Compile Include="$(FnaRoot)/lib/SDL3-CS/SDL3/SDL3.Legacy.cs" />
+    <Compile Include="$(FnaRoot)/lib/FAudio/csharp/FAudio.cs" />
+    <Compile Include="$(FnaRoot)/lib/Theorafile/csharp/Theorafile.cs" />
+    <Compile Include="$(FnaRoot)/lib/dav1dfile/csharp/dav1dfile.Legacy.cs" />
+    <EmbeddedResource Include="$(FnaRoot)/src/Graphics/Effect/StockEffects/FXB/*.fxb;$(FnaRoot)/src/Graphics/Effect/YUVToRGBA/*.fxb">
+      <LogicalName>Microsoft.Xna.Framework.Graphics.Effect.Resources.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

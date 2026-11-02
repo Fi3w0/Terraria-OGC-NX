@@ -1,0 +1,14 @@
+{
+  "dotnet": {
+    "version": "9.0.102",
+    "metadata": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/9.0/releases.json",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.102/dotnet-sdk-9.0.102-linux-x64.tar.gz",
+    "digest": "sha512:f093507ef635c3f8e572bf7b6ea7e144b85ccf6b7c6f914d3f182f782200a6088728663df5c9abe0638c9bd273fde3769ec824a6516f5fce734c4a4664ce3099"
+  },
+  "mono_nx_sdk": {
+    "release": "rel-3",
+    "source_commit": "fec057748af9121d5cf363e772e817908d57c191",
+    "url": "https://github.com/exelix11/mono-nx/releases/download/rel-3/mono-nx-sdk-linux-x64.zip",
+    "digest": "sha256:3248d136503e50af337b0ba373771d471fb48a85bf777b5010e570f47de2c098"
+  }
+}

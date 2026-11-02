@@ -19,13 +19,16 @@ PREFIX = PurePosixPath("opt/devkitpro")
 COMPONENTS = {"devkitA64", "libnx", "tools", "portlibs", "licenses", "cmake"}
 
 
-def digest_file(path):
+def digest_file(path, algorithm="sha256"):
     with path.open("rb") as stream:
-        return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        return algorithm + ":" + hashlib.file_digest(stream, algorithm).hexdigest()
 
 
 def verified_download(url, expected, destination, headers=None):
-    if destination.exists() and digest_file(destination) == expected:
+    algorithm = expected.split(":", 1)[0]
+    if algorithm not in ("sha256", "sha512"):
+        raise ValueError(f"Unsupported download digest: {algorithm}")
+    if destination.exists() and digest_file(destination, algorithm) == expected:
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(".partial")
@@ -33,10 +36,10 @@ def verified_download(url, expected, destination, headers=None):
     with urllib.request.urlopen(request, timeout=60) as source, partial.open("wb") as target:
         while block := source.read(1024 * 1024):
             target.write(block)
-    actual = digest_file(partial)
+    actual = digest_file(partial, algorithm)
     if actual != expected:
         partial.unlink()
-        raise ValueError(f"SHA-256 mismatch: expected {expected}, received {actual}")
+        raise ValueError(f"Digest mismatch: expected {expected}, received {actual}")
     partial.replace(destination)
 
 
