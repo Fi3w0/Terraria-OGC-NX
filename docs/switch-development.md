@@ -4,7 +4,8 @@ This branch targets the actual Ocram-era console edition through TerrariaOGC.
 The initial game target is console 1.01. Two asset-free diagnostics now build:
 a native SDL2 probe and a full-AOT C#/FNA probe. Neither contains Terraria game
 logic or commercial content. Compilation and selected host checks pass;
-device operation is not yet verified.
+the user has reported a successful FNA smoke test on the Lite through HomeNX.
+See `docs/STATUS.md` for the tested artifact and evidence limits.
 
 ## Build the diagnostic on Linux x86_64
 

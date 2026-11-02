@@ -46,11 +46,38 @@ projects remain unchanged.
 - Upstream compiler/analyzer and ILLink reflection warnings are retained in
   build logs. Reflection/content-reader trimming and generic AOT completeness
   remain open runtime risks; successful compilation is not proof of them.
-- No Switch/emulator execution, GPU/audio playback validation, game execution,
-  or FPS measurements. All imported gameplay edge cases remain pending.
+- User-reported Switch Lite execution of the FNA probe now passes the visual,
+  input and generated-tone smoke test. See the hardware record below for the
+  evidence limits. No game execution or FPS measurements; all imported gameplay
+  edge cases remain pending.
 
 The native probe's earlier bootstrap whiteout and relocated SDL-path failures
 were fixed with focused regressions, without modifying host `/opt` paths.
+
+## Hardware smoke test: user report
+
+On 2 November 2026 the user launched the FNA probe on their Atmosphere Switch
+Lite through HomeNX. The exact firmware, Atmosphere and HomeNX versions have
+not been supplied. The deployed artifact came from commit `892ff24`, SHA-256
+`f81419191c48320df4a986d3a93f57544bce786ab94b1caeb35db0d32ef70967`.
+The NRO and its receipt were read back and hash-verified on the SD card.
+All SD partitions were then confirmed unmounted, `udisksctl power-off`
+succeeded and the host no longer enumerated the Hekate USB drive. No firmware,
+launcher, existing homebrew or save files were changed.
+
+The user explicitly confirmed that the RGB patches/moving marker/stick
+indicators appeared and that physical B plays the generated tone. After being
+asked to check both sticks, Plus exit/relaunch and HOME/sleep/resume, the user
+replied that everything looked fine. Treat those additional items as a
+collective user-reported smoke-test result, not separately logged measurements.
+The lower B position matches the probe's XNA A action; final Switch glyphs and
+gameplay mapping remain future work.
+
+The managed log has not been collected. No timing, long-session, content-reader
+or game testing occurred. The generated build receipt's `hardware_tested:false`
+describes build-time verification and is intentionally unchanged; this dated
+report records the subsequent user test. Do not mark gameplay edge cases
+passed from this framework-only report.
 
 ## User-supplied asset inspection
 
@@ -84,10 +111,9 @@ archive before resolving those requirements. No commercial assets are in Git.
 
 ## Next concrete steps
 
-1. Have the user manually test the C#/FNA probe on the Lite in application mode,
-   recording exact Horizon/Atmosphère versions, NRO receipt and managed log.
-   Check RGB rendering, sticks, generated tone, Plus exit, HOME/sleep/resume and
-   relaunch. The earlier approximate version string is insufficient.
+1. Collect exact Horizon/Atmosphere/HomeNX versions and the managed log on the
+   next authorized SD session to supplement the successful user smoke test.
+   Do not repeatedly request the same visual/audio test without a new reason.
 2. Review ILLink warnings and test reflection/generic readers before treating
    the sample as a proven runtime. Runtime problems should be diagnosed against
    the pinned APIs and logs, not addressed with fabricated imports/stubs.
@@ -102,5 +128,6 @@ archive before resolving those requirements. No commercial assets are in Git.
    follow a working game NRO. No stable-60-FPS claim without Lite measurements.
 
 Local edits, repository-local downloads/builds/checks and configured-user-only
-commits are authorized. No pushing, publishing, system changes or console
-installation occurred. Device modifications require separate authorization.
+commits are authorized. The user authorized this SD transfer through Hekate UMS;
+only the probe and its receipt were added. No pushing, publishing or host-system
+changes occurred. Further device modifications require applicable authorization.
