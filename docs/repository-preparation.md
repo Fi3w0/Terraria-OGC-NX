@@ -1,16 +1,19 @@
 # Local repository preparation
 
 Prepared locally as **Terraria OGC NX**, following the presentation structure of
-[Fi3w0/TideWM](https://github.com/Fi3w0/TideWM). No GitHub repository, push,
-release or publication was created by this preparation.
+[Fi3w0/TideWM](https://github.com/Fi3w0/TideWM). Published on 2 December 2026
+as the public fork [Fi3w0/Terraria-OGC-NX](https://github.com/Fi3w0/Terraria-OGC-NX)
+of PPrism/TerrariaOGC, source only, with no GitHub Release or binary.
 The README explicitly identifies it as a fun LLM-made experiment with no
 ongoing maintenance or support commitment, as requested by the user.
 
 The existing upstream history and pinned submodules are retained. Local work
 uses `switch/repository-preparation`. The original remote was renamed to
-`upstream`; its push URL is disabled. No `origin` pointing to a new project has
-been configured. Creating a GitHub repository or enabling a push is a separate
-user decision.
+`upstream`; its push URL is disabled. `origin` is the public fork; its `main`
+is the former `switch/repository-preparation` branch. Port commits use the
+GitHub noreply identity and agent instruction files stay local and ignored.
+The upstream artwork history is published through the fork network, where
+PPrism's repository already hosts it.
 
 ## What is prepared
 
