@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/port-logo.png" width="836" alt="Terraria OGC NX — by fi3w0">
+<img src="docs/media/port-logo.png" width="836" alt="Terraria OGC NX, by fi3w0">
 
 ### Old-generation console Terraria, running natively on Switch homebrew.
 
@@ -186,7 +186,7 @@ and safely eject the USB device before leaving UMS.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Useful reports
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Useful reports
 include the NRO hash/receipt, launch mode, exact versions, reproduction steps
 and a sanitized log. Never attach game assets, keys, saves or private dumps.
 Changes should preserve the old console edition and keep host/device evidence

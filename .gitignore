@@ -187,3 +187,8 @@ desktop.ini
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# Private agent instructions
+AGENTS.md
+AGENT.md
+agent.md

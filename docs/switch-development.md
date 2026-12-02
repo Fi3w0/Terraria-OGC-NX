@@ -309,7 +309,3 @@ SDK. The Switchbrew application, SDL2 and SD examples were inspected at
 input and build patterns. No terrabuilder-nx implementation was imported.
 The SDK retains its third-party notices in its `licenses/` directory; keep
 applicable notices with any redistribution of linked binary components.
-
-Codex automatically discovers `AGENTS.md`; `AGENT.md` and `agent.md` point to the
-same rules to accommodate the requested names. The official guidance is
-[Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).

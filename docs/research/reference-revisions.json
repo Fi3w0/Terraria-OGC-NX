@@ -1,48 +1,48 @@
 [
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/TCCS",
+    "directory": "~/TerrariaOGC-switch-research/TCCS",
     "remote": "https://github.com/PPrism/TCCS.git",
     "revision": "2f206d4de0479d4191d9ffcd441d329d7e953097",
     "commit_date": "2025-07-07T01:16:53+10:00"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/TerrariaXDK",
+    "directory": "~/TerrariaOGC-switch-research/TerrariaXDK",
     "remote": "https://github.com/dptug/TerrariaXDK.git",
     "revision": "c212d3c630fa2517e1e3c601cc328de88409ce0b",
     "commit_date": "2026-05-15T15:11:57+03:00"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/devkitpro-SDL3",
+    "directory": "~/TerrariaOGC-switch-research/devkitpro-SDL3",
     "remote": "https://github.com/devkitPro/SDL.git",
     "revision": "c329016c0e338ab4397ad930f83330c9fe058348",
     "commit_date": "2026-02-01T08:58:42Z"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/modern-dotnet-fork",
+    "directory": "~/TerrariaOGC-switch-research/modern-dotnet-fork",
     "remote": "https://github.com/sjoerdev/TerrariaOGC.git",
     "revision": "c5090515028232f31e2ee0e52f9bc2fe76311f1d",
     "commit_date": "2026-05-18T00:52:47+02:00"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/mono-nx",
+    "directory": "~/TerrariaOGC-switch-research/mono-nx",
     "remote": "https://github.com/exelix11/mono-nx.git",
     "revision": "285b277de16711344126cd90c2a21cfbd0d5d714",
     "commit_date": "2026-09-13T01:20:33+02:00"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/nx-stream",
+    "directory": "~/TerrariaOGC-switch-research/nx-stream",
     "remote": "https://github.com/exelix11/nx-stream.git",
     "revision": "70aa2bf713fc465638767c80cbacc5b8c1d94e2b",
     "commit_date": "2026-09-19T00:42:48+02:00"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/sdl3-switch",
+    "directory": "~/TerrariaOGC-switch-research/sdl3-switch",
     "remote": "https://github.com/neomody77/sdl3-switch.git",
     "revision": "182e511214d7600e4bdab8606d7caf0ef744afd6",
     "commit_date": "2026-06-25T22:42:05+08:00"
   },
   {
-    "directory": "/home/fiw/TerrariaOGC-switch-research/terrabuilder-nx",
+    "directory": "~/TerrariaOGC-switch-research/terrabuilder-nx",
     "remote": "https://github.com/JohnUzoka/terrabuilder-nx.git",
     "revision": "c8828b10d6b232f49c38d474228000deb3d7b19a",
     "commit_date": "2026-10-03T17:08:44-06:00"

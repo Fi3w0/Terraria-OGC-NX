@@ -16,7 +16,7 @@ Source audit inventory: **192 C# files, 184,915 lines, 18 files containing `unsa
 
 | Source | Revision | Local directory / relevance |
 | --- | --- | --- |
-| [PPrism/TerrariaOGC](https://github.com/PPrism/TerrariaOGC) | `d83bbf0b7cbf58dc228f8856697bb0eb5de7dc27` | `/home/fiw/TerrariaOGC-switch`; primary game source |
+| [PPrism/TerrariaOGC](https://github.com/PPrism/TerrariaOGC) | `d83bbf0b7cbf58dc228f8856697bb0eb5de7dc27` | `~/TerrariaOGC-switch`; primary game source |
 | FNA, pinned by game | `b35512475ed7980169574d2c40927381c1764d5a` | Game's `external/FNA` |
 | FNA3D, pinned by game | `7e32abaa973072c753d0251fdd220e7fdae3bce9` | Game's `external/FNA3D` |
 | FAudio, pinned by game | `1fcf26b5b1461d38576319c0577d4bc81f571961` | Game's `external/FAudio` |

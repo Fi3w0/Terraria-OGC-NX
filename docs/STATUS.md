@@ -130,8 +130,7 @@ not been run on hardware. The device still holds the tested `cded1f56…` build.
 
 Upstream TerrariaOGC history and dependency pins are preserved. The source audit
 and 99 pending edge cases are under `docs/research/`; historical absolute paths
-are not build dependencies. Root `AGENTS.md` contains the working rules;
-`AGENT.md` and `agent.md` link to it. Initial gameplay targets console 1.01
+are not build dependencies. Initial gameplay targets console 1.01
 (`VERSION_101`), including Ocram, rather than modern PC Terraria.
 
 Two asset-free Switch diagnostics now cross-compile:
@@ -396,7 +395,7 @@ User-reported problems and outcomes:
 
 ## User-supplied asset inspection
 
-Original file: `/home/fiw/Downloads/TRRIA-XBLA.rar`, untouched, SHA-256
+Original file: `~/Downloads/TRRIA-XBLA.rar`, untouched, SHA-256
 `69f806df85d8aea02a1e1b8176b720f65f5f4eb6818ee84e23c80e7a40446bf8`.
 `7z t` passes. Its LIVE/STFS package identifies Terraria/title ID `5841128F`;
 package SHA-256 is

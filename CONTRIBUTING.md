@@ -5,7 +5,7 @@ commitment from fi3w0. Forks are welcome. Issue reports and pull requests may
 receive no response or review; the guidance below is for anyone continuing it.
 
 This port targets the actual old-generation console game, currently console
-1.00 patched on Switch Lite. Read [AGENTS.md](AGENTS.md),
+1.00 patched on Switch Lite. Read the
 [STATUS](docs/STATUS.md) and the [development guide](docs/switch-development.md)
 before changing it. Keep Windows behavior and pinned dependencies intact.
 
