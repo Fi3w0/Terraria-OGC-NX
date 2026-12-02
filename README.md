@@ -48,11 +48,11 @@ Re-Logic, 505 Games, Engine Software and the TerrariaOGC author.
 
 ## Status
 
-**Early hardware testing, not a finished release.** On 2 November 2026 the user
-confirmed title-screen execution, playing their own world, the added port logo
-and text credit, corrected NPC health bars, and character/world persistence
-after closing and reopening the game. These are user-reported smoke tests on
-one Switch Lite, not a general compatibility or data-safety guarantee.
+**Early hardware testing, not a finished release.** Tested by hand on one
+Switch Lite on 2 November 2026: the game reaches the title screen, loads and
+plays a world, shows the port logo and credit, draws NPC health bars, and keeps
+characters and worlds after a full restart. Treat that as a smoke test, with no
+guarantee of compatibility or data safety on other setups.
 
 Still open:
 
@@ -63,8 +63,8 @@ Still open:
   sustained performance need further testing. **No stable-60-FPS claim.**
 
 See [the dated evidence and artifact hashes](docs/STATUS.md) and the
-[pending edge-case matrix](docs/research/edge-cases.csv). No downloadable
-release is promised by this README; build locally with the pinned tools.
+[pending edge-case matrix](docs/research/edge-cases.csv). There are no
+prebuilt releases; build it yourself with the pinned tools.
 
 ## Build
 
@@ -88,8 +88,8 @@ make switch-game
 SDKs are checksum-pinned and extracted into ignored `.tools/`; downloads are
 cached in `.cache/`. The scripts do not install system packages or modify a
 console. See [the development guide](docs/switch-development.md) for pins,
-requirements and failure diagnostics. The workflow has been used on the local
-development machine; a separate clean-machine test is still pending.
+requirements and failure diagnostics. So far the build has only run on the
+author's machine; a clean-machine build is still untested.
 
 Outputs: `build/switch-game/terraria-ogc.nro`, its `receipt.json`, and build
 logs. Default builds contain no game assets or launcher artwork and retain
@@ -186,12 +186,12 @@ and safely eject the USB device before leaving UMS.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Useful reports
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report problems with the
+[bug report form](https://github.com/Fi3w0/Terraria-OGC-NX/issues/new/choose):
 include the NRO hash/receipt, launch mode, exact versions, reproduction steps
 and a sanitized log. Never attach game assets, keys, saves or private dumps.
-Changes should preserve the old console edition and keep host/device evidence
-distinct. A [bug-report form](.github/ISSUE_TEMPLATE/bug_report.yml) is ready for
-a future GitHub repository; nothing here creates one automatically.
+Changes should preserve the old console edition and keep host and device
+evidence apart.
 
 ## Licensing and credits
 

@@ -36,16 +36,16 @@ make check-repository     # tracked-file and documentation hygiene
 ```
 
 Distinguish host tests, compilation and real-device evidence. Record milestones
-in STATUS. Do not claim device tests you did not run. Preserve upstream
-authorship; follow the repository's configured-user-only Git rules.
+in STATUS. Do not claim device tests you did not run. Keep upstream
+authorship intact.
 
 Original new contributions are offered under [MIT](LICENSES/MIT-Switch.txt).
 Inherited code and modifications of it retain their existing obligations; see
 [LICENSING.md](LICENSING.md). Submit only material you have the right to share.
 
-## Before a future publication
+## Sharing builds
 
-Read [the local publication notes](docs/repository-preparation.md). Review the
-tracked tree and history separately. Do not bundle a tested personal NRO with
-retail artwork, game Content or your own settings/saves. Nothing in these
-instructions authorizes a push, release upload or console modification.
+Read [the publication notes](docs/repository-preparation.md) before you share
+a build. Never upload a personal NRO that carries retail artwork, game Content
+or your own settings and saves. Share the default asset-free, trial-enabled
+build with its receipt and library notices.
